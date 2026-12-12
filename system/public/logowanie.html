@@ -285,7 +285,8 @@
   krok1();
   api("/firmy").then(function (list) {
     S.firmy = list;
-    var pre = new URLSearchParams(location.search).get("firma");
+    // Domyślnie od razu wybrana Firma X (konto demonstracyjne); ?firma=<id> wybiera inną.
+    var pre = new URLSearchParams(location.search).get("firma") || "firma-x";
     var f = pre && list.find(function (x) { return x.id === pre; });
     if (f) wybierz(f); else if ($("#q")) szukaj();
   }).catch(function () { pane.insertAdjacentHTML("beforeend", '<p class="err">Nie można połączyć z serwerem.</p>'); });
