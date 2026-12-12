@@ -6,11 +6,12 @@
   <title>Regulamin i prywatność – Kraśnik Razem</title>
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/style.css">
+  <script>(function(){var d=localStorage.getItem("kr-dark");if(d==="1"||(d===null&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")})()</script>
 </head>
 <body class="landing">
   <header class="top">
     <a class="logo" href="/">Kraśnik <b>Razem</b></a>
-    <a class="btn" href="/app">Otwórz aplikację</a>
+    <div class="btnrow topbtns"><button class="btn ghost sm" id="dark" type="button" aria-label="Tryb ciemny">Ciemny</button><a class="btn" href="/app">Otwórz aplikację</a></div>
   </header>
   <main class="doc">
     <h1>Regulamin i zasady prywatności</h1>
@@ -70,5 +71,6 @@
     <h2 id="s7">7. Zmiany regulaminu</h2>
     <p>O zmianach informujemy w serwisie co najmniej 14 dni przed ich wejściem w życie.</p>
   </main>
+<script>document.getElementById("dark").onclick=function(){var on=document.documentElement.classList.toggle("dark");localStorage.setItem("kr-dark",on?"1":"0");this.setAttribute("aria-pressed",on)};document.getElementById("dark").setAttribute("aria-pressed",document.documentElement.classList.contains("dark"))</script>
 </body>
 </html>

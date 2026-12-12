@@ -14,7 +14,7 @@ export function seed(db, { przyklady = true } = {}) {
   wipe(db);
   const branze = readJson("branze.json");
   const insB = db.prepare("INSERT INTO branze (id,nazwa,ikona,pkd,kolejnosc) VALUES (?,?,?,?,?)");
-  branze.forEach((b, i) => insB.run(b.id, b.nazwa, b.ikona ?? "🏢", j(b.pkd ?? []), i));
+  branze.forEach((b, i) => insB.run(b.id, b.nazwa, b.ikona ?? "", j(b.pkd ?? []), i));
   const ids = new Set(branze.map((b) => b.id));
 
   const insF = db.prepare(`INSERT INTO firmy (id,nazwa,typ,branze,pkd,opis,oferta,miejscowosc,adres,lat,lng,nip,www,zweryfikowana,realna,zrodlo,
@@ -62,6 +62,16 @@ export function seed(db, { przyklady = true } = {}) {
       insR.run(`r-${d.id}`, d.id, d.firmaId, d.wykonawcaId, d.gwiazdki, d.komentarz ?? null, d.termin ?? null, d.wTerminie == null ? null : d.wTerminie ? 1 : 0);
     }
     n.potrzeby = p.potrzeby.length + p.zrealizowane.length;
+    // v2.5: specjaliści w firmach i wymiana doświadczeń (dane przykładowe, tylko firmy przykładowe).
+    const insS = db.prepare("INSERT INTO specjalisci (id,firmaId,imie,stanowisko,dziedzina,umiejetnosci,lata,konsultacje,przyklad) VALUES (?,?,?,?,?,?,?,?,1)");
+    (p.specjalisci ?? []).forEach((x) => insS.run(x.id, x.firmaId, x.imie, x.stanowisko ?? null, x.dziedzina, j(x.umiejetnosci ?? []), x.lata ?? null, x.konsultacje === false ? 0 : 1));
+    const insT = db.prepare("INSERT INTO watki (id,firmaId,rodzaj,dziedzina,tytul,tresc,przyklad,utworzono) VALUES (?,?,?,?,?,?,1,datetime('now',?))");
+    const insA = db.prepare("INSERT INTO porady (id,watekId,firmaId,specjalistaId,tresc,pomocne,utworzono) VALUES (?,?,?,?,?,?,datetime('now',?))");
+    (p.watki ?? []).forEach((t, i) => {
+      insT.run(t.id, t.firmaId, t.rodzaj, t.dziedzina, t.tytul, t.tresc, `-${(i + 1) * 5} hours`);
+      (t.porady ?? []).forEach((a, k) => insA.run(`${t.id}-p${k + 1}`, t.id, a.firmaId, a.specjalistaId ?? null, a.tresc, j(a.pomocne ?? []), `-${(i + 1) * 5 - k - 1} hours`));
+    });
+    n.specjalisci = (p.specjalisci ?? []).length; n.watki = (p.watki ?? []).length;
   }
   // Dziennik zdarzeń: ostatnie realizacje (bez komunikatów technicznych).
   const insD = db.prepare("INSERT INTO dziennik (tekst) VALUES (?)");

@@ -8,34 +8,34 @@
   <style>
     * { box-sizing: border-box; }
     html, body { margin: 0; height: 100%; background: #0f2236; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    .deck { height: 100%; display: grid; place-items: center; }
-    .slide { display: none; width: min(1200px, 96vw); aspect-ratio: 16 / 9; background: #fff; color: #18202b; border-radius: 16px; padding: 4.5% 6%; position: relative; overflow: hidden; }
+    .deck { height: 100%; }
+    .slide { display: none; width: 100vw; height: 100vh; background: #fff; color: #18202b; padding: 5vh 6vw 9vh; position: relative; overflow: hidden; }
     .slide.on { display: flex; flex-direction: column; }
-    .slide h1 { font-size: clamp(28px, 4.2vw, 54px); line-height: 1.1; margin: 0 0 .4em; color: #1f4e79; }
-    .slide h2 { font-size: clamp(22px, 3vw, 40px); margin: 0 0 .6em; color: #1f4e79; }
-    .slide p, .slide li { font-size: clamp(15px, 1.7vw, 24px); line-height: 1.45; }
+    .slide h1 { font-size: clamp(28px, min(4.4vw, 7.5vh), 80px); line-height: 1.1; margin: 0 0 .4em; color: #1f4e79; }
+    .slide h2 { font-size: clamp(22px, min(3.2vw, 5.6vh), 60px); margin: 0 0 .6em; color: #1f4e79; }
+    .slide p, .slide li { font-size: clamp(15px, min(1.75vw, 3.1vh), 32px); line-height: 1.45; }
     .slide ul { padding-left: 1.1em; margin: .2em 0; } .slide li { margin: .25em 0; }
     .kicker { text-transform: uppercase; letter-spacing: .08em; font-size: clamp(11px, 1vw, 14px); color: #4f5a6b; font-weight: 700; margin-bottom: .6em; }
     .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 4%; flex: 1; }
     .cols4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2.5%; flex: 1; }
     .box { background: #f2f5f9; border-radius: 12px; padding: 4% 5%; }
-    .box h3 { margin: 0 0 .3em; font-size: clamp(15px, 1.6vw, 22px); color: #1f4e79; }
-    .box p, .box li { font-size: clamp(13px, 1.4vw, 19px); margin: .2em 0; }
+    .box h3 { margin: 0 0 .3em; font-size: clamp(15px, min(1.65vw, 2.9vh), 30px); color: #1f4e79; }
+    .box p, .box li { font-size: clamp(13px, min(1.45vw, 2.6vh), 26px); margin: .2em 0; }
     .big { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3%; margin: 2% 0; }
     .big div { background: #f2f5f9; border-radius: 12px; padding: 5%; }
-    .big b { display: block; font-size: clamp(30px, 4.5vw, 64px); color: #1f4e79; line-height: 1; margin-bottom: .2em; }
-    .big span { font-size: clamp(13px, 1.4vw, 19px); }
-    .src { position: absolute; bottom: 3%; left: 6%; right: 6%; font-size: clamp(10px, .9vw, 13px); color: #4f5a6b; }
-    .quote { font-size: clamp(18px, 2.2vw, 30px); border-left: 6px solid #2f6fa8; padding-left: 1em; margin: .6em 0; color: #18202b; }
+    .big b { display: block; font-size: clamp(30px, min(5vw, 9vh), 96px); color: #1f4e79; line-height: 1; margin-bottom: .2em; }
+    .big span { font-size: clamp(13px, min(1.45vw, 2.6vh), 26px); }
+    .src { position: absolute; bottom: 7vh; left: 6%; right: 6%; font-size: clamp(10px, .9vw, 13px); color: #4f5a6b; }
+    .quote { font-size: clamp(18px, min(2.3vw, 4vh), 40px); border-left: 6px solid #2f6fa8; padding-left: 1em; margin: .6em 0; color: #18202b; }
     .flow { display: flex; gap: 2%; align-items: stretch; margin-top: 2%; }
-    .flow div { flex: 1; background: #f2f5f9; border-radius: 12px; padding: 3%; font-size: clamp(13px, 1.4vw, 19px); }
-    .flow b { display: block; color: #1f4e79; font-size: clamp(15px, 1.6vw, 22px); margin-bottom: .3em; }
+    .flow div { flex: 1; background: #f2f5f9; border-radius: 12px; padding: 3%; font-size: clamp(13px, min(1.45vw, 2.6vh), 26px); }
+    .flow b { display: block; color: #1f4e79; font-size: clamp(15px, min(1.65vw, 2.9vh), 30px); margin-bottom: .3em; }
     .plus { color: #1d7a4c; } .minus { color: #a1261b; }
     .qr { display: flex; gap: 5%; align-items: center; flex: 1; }
     .qr img { width: 32%; aspect-ratio: 1; background: #f2f5f9; border-radius: 12px; }
     .url { font-size: clamp(20px, 2.6vw, 36px); font-weight: 700; color: #1f4e79; word-break: break-all; }
-    .bar { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); color: #cfd8e3; font-size: 13px; display: flex; gap: 12px; align-items: center; }
-    .bar button { background: #1f4e79; color: #fff; border: 0; border-radius: 8px; padding: 6px 12px; cursor: pointer; font: inherit; }
+    .bar { position: fixed; bottom: 14px; opacity: .35; transition: opacity .2s; left: 50%; transform: translateX(-50%); color: #cfd8e3; font-size: 13px; display: flex; gap: 12px; align-items: center; }
+    .bar:hover { opacity: 1; } .bar span { color: #4f5a6b; } .bar button { background: #1f4e79; color: #fff; border: 0; border-radius: 8px; padding: 6px 12px; cursor: pointer; font: inherit; }
     .notes { position: fixed; top: 10px; right: 10px; width: 340px; max-height: 60vh; overflow: auto; background: #fffbe6; color: #3a2f00; border-radius: 10px; padding: 12px 14px; font-size: 14px; line-height: 1.45; display: none; }
     body.shownotes .notes { display: block; }
     .live b { transition: color .3s; }
@@ -86,11 +86,11 @@
       <div class="box"><h3>Zaufanie z prawdziwych zleceń</h3><p>Ocenę wystawia tylko strona wykonanego zlecenia. Do tego odsetek zleceń w terminie.</p></div>
       <div class="box"><h3>Łańcuchy dostawców</h3><p>Jeden produkt, kilka firm z powiatu. Aplikacja liczy kilometry dostaw w porównaniu z dostawcą z daleka.</p></div>
       <div class="box"><h3>Dopasowanie do firmy i działu</h3><p>Sprzedaż widzi ogłoszenia dla siebie, zakupy dostawców. Każdy wynik ma uzasadnienie w punktach.</p></div>
-      <div class="box"><h3>Dla każdego</h3><p>Powiadomienia na telefon, SMS dla rolników, oddzwonienie dla starszych, kontakt bez dzwonienia dla niesłyszących.</p></div>
+      <div class="box"><h3>Wiedza, nie tylko zlecenia</h3><p>Wymiana doświadczeń: firma pyta, a powiadomienie trafia do firm, które mają specjalistę od tego tematu. Dostępne też przez telefon i SMS.</p></div>
     </div>
   </section>
 
-  <section class="slide" data-notes="DEMO NA ŻYWO. Telefon 1: /app?jako=firma-x, dodaj ogłoszenie w kategorii Transport. Telefon 2: /app?jako=p-trans. Na telefonie 2 pojawia się powiadomienie z wibracją. Potem złóż ofertę z telefonu 2 – telefon 1 dostaje powiadomienie o ofercie.">
+  <section class="slide" data-notes="DEMO NA ŻYWO. Na jednym ekranie: /telefon (dwa telefony obok siebie). Telefon 1: /app?jako=firma-x, dodaj ogłoszenie w kategorii Transport. Telefon 2: /app?jako=p-trans. Na telefonie 2 pojawia się powiadomienie z wibracją. Potem złóż ofertę z telefonu 2 – telefon 1 dostaje powiadomienie o ofercie.">
     <div class="kicker">Demo na żywo</div>
     <h2>Ogłoszenie na jednym telefonie, powiadomienie na drugim</h2>
     <div class="flow">
@@ -109,7 +109,7 @@
       <div><b id="s-zreal">–</b><span>wykonanych zleceń, średnia ocena <span id="s-ocena">–</span>/5</span></div>
       <div><b id="s-branze">–</b><span>branż, <span id="s-otwarte">–</span> otwartych ogłoszeń, <span id="s-lan">–</span> łańcuchy</span></div>
     </div>
-    <p>Do tego: rekomendacje dla 7 działów firmy, panel luk dla KCPiI, regulamin z zasadami RODO, 60+ automatycznych testów.</p>
+    <p>Wymiana doświadczeń: <b id="s-spec">–</b> specjalistów z umiejętnościami, <b id="s-watki">–</b> wątków między firmami. Do tego: rekomendacje dla 7 działów firmy, panel luk dla KCPiI, tryb ciemny, regulamin RODO, 80+ automatycznych testów.</p>
   </section>
 
   <section class="slide" data-notes="Wdrożenie bez tabel kosztów (decyzja zespołu). Mówimy: kto prowadzi, gdzie są dane, co dalej. Pomysł bazy kompetencji padł na panelu od firmy NABOR.">
@@ -126,7 +126,8 @@
       <div>
         <ul>
           <li><b>Środowisko:</b> krótsze dostawy, mniej kilometrów ciężarówek.</li>
-          <li><b>Kolejny krok:</b> baza kompetencji, czyli pracodawcy szukają ludzi po umiejętnościach. O to prosiła firma na panelu 12.12.</li>
+          <li><b>Już w prototypie:</b> baza kompetencji i wymiana doświadczeń. Firmy pokazują specjalistów z umiejętnościami, pytają się nawzajem i oznaczają pomocne porady. O bazę kompetencji prosiła firma na panelu 12.12.</li>
+          <li><b>Kolejny krok:</b> mentoring PARP i szkolenia KFS podpięte pod luki w kompetencjach widoczne w panelu.</li>
         </ul>
       </div>
     </div>
@@ -174,7 +175,7 @@
   const stats = () => Promise.all([fetch("/api/meta").then((r) => r.json()), fetch("/api/lancuchy").then((r) => r.json())]).then(([m, l]) => {
     const p = m.panel, set = (id, v) => (document.getElementById(id).textContent = v);
     set("s-firmy", p.firmy); set("s-realne", p.realne); set("s-zreal", p.zrealizowane); set("s-ocena", pl(p.sredniaOcena));
-    set("s-branze", m.branze.length); set("s-otwarte", p.otwarte); set("s-lan", l.length);
+    set("s-branze", m.branze.length); set("s-otwarte", p.otwarte); set("s-lan", l.length); set("s-spec", p.specjalisci); set("s-watki", p.watki);
   }).catch(() => {});
   stats(); setInterval(stats, 5000);
   fetch("/api/adres").then((r) => r.json()).then((ips) => {

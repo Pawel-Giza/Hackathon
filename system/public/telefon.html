@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kraśnik Razem – podgląd na telefonach</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script>(function(){var d=localStorage.getItem("kr-dark");if(d==="1"||(d===null&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")})()</script>
+  <style>
+    body { min-height: 100vh; }
+    .tel { display: grid; grid-template-columns: minmax(260px, 360px) 1fr; gap: clamp(16px, 3vw, 48px); padding: 24px clamp(16px, 3vw, 48px); align-items: start; }
+    .phones { display: flex; gap: clamp(16px, 3vw, 48px); justify-content: center; flex-wrap: wrap; }
+    .ph { display: grid; gap: 10px; justify-items: center; }
+    .ph label { display: flex; gap: 8px; align-items: center; font-size: .9rem; color: var(--muted); }
+    .ph select { width: auto; }
+    .frame { width: 390px; height: min(844px, calc(100vh - 150px)); min-height: 560px; border: 12px solid #111; border-radius: 44px; overflow: hidden; background: var(--card); box-shadow: 0 20px 50px rgba(0,0,0,.25); position: relative; }
+    .frame::before { content: ""; position: absolute; top: 6px; left: 50%; transform: translateX(-50%); width: 90px; height: 22px; background: #111; border-radius: 12px; z-index: 2; }
+    .frame iframe { width: 100%; height: 100%; border: 0; padding-top: 26px; background: var(--card); }
+    .side ol { padding-left: 1.2em; } .side li { margin-bottom: 8px; }
+    .url { font-weight: 700; font-size: 1.15rem; word-break: break-all; color: var(--brand); }
+    #qr { width: 180px; height: 180px; background: var(--bg); border-radius: 12px; display: block; margin: 8px 0; }
+    @media (max-width: 1100px) { .tel { grid-template-columns: 1fr; } }
+    @media (max-width: 760px) { .frame { display: none; } .ph label { display: none; } .mobile-note { display: block !important; } }
+  </style>
+</head>
+<body class="landing">
+  <header class="top">
+    <a class="logo" href="/">Kraśnik <b>Razem</b></a>
+    <span class="small muted">Podgląd na telefonach</span>
+    <div class="btnrow topbtns"><a class="btn ghost sm" href="/prezentacja">Prezentacja</a><a class="btn" href="/app">Otwórz aplikację</a></div>
+  </header>
+  <div class="tel">
+    <div class="side">
+      <h1>Dwa telefony obok siebie</h1>
+      <p>Tak działa powiadomienie na żywo. Każdy telefon jest zalogowany jako inna firma.</p>
+      <ol>
+        <li>Na <b>lewym</b> (Firma X): „+ Dodaj ogłoszenie”, kategoria <b>Transport i logistyka</b>.</li>
+        <li>Na <b>prawym</b> (przewoźnik) od razu pojawia się baner z ogłoszeniem.</li>
+        <li>Na prawym złóż ofertę. Lewy dostaje powiadomienie o ofercie.</li>
+        <li>To samo działa w <b>Wymianie</b>: pytanie o transport chłodniczy trafia do firmy, która ma takiego specjalistę.</li>
+      </ol>
+      <h3>Na prawdziwym telefonie</h3>
+      <p class="small muted">Telefon musi być w tej samej sieci Wi-Fi co ten komputer.</p>
+      <div class="url" id="url">…</div>
+      <img id="qr" alt="Kod QR do aplikacji">
+      <p class="small muted">Na telefonie: menu przeglądarki → „Dodaj do ekranu głównego”. Aplikacja otworzy się wtedy jak zwykła aplikacja, bez paska adresu.</p>
+    </div>
+    <div class="phones">
+      <div class="ph"><label>Telefon 1 <select data-f="0"></select></label><div class="frame"><iframe id="f0" title="Telefon 1"></iframe></div></div>
+      <div class="ph"><label>Telefon 2 <select data-f="1"></select></label><div class="frame"><iframe id="f1" title="Telefon 2"></iframe></div></div>
+      <p class="mobile-note small muted" style="display:none">Jesteś na telefonie: <a href="/app">otwórz aplikację</a> bezpośrednio.</p>
+    </div>
+  </div>
+  <script>
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const q = new URLSearchParams(location.search), start = [q.get("a") || "firma-x", q.get("b") || "p-trans"];
+    const load = (i, id) => { document.getElementById("f" + i).src = `/app?jako=${encodeURIComponent(id)}#/`; };
+    fetch("/api/firmy").then((r) => r.json()).then((firmy) => {
+      document.querySelectorAll("[data-f]").forEach((sel) => {
+        const i = Number(sel.dataset.f);
+        sel.innerHTML = firmy.map((f) => `<option value="${f.id}" ${f.id === start[i] ? "selected" : ""}>${esc(f.nazwa)}</option>`).join("");
+        sel.onchange = () => load(i, sel.value);
+        load(i, start[i]);
+      });
+    });
+    fetch("/api/adres").then((r) => r.json()).then((ips) => {
+      const host = ips[0] && ["localhost", "127.0.0.1"].includes(location.hostname) ? `${ips[0]}:${location.port || 80}` : location.host;
+      const url = `http://${host}/app`;
+      document.getElementById("url").textContent = url;
+      // Kod QR z zewnętrznego generatora (wymaga internetu); bez internetu zostaje sam adres.
+      const img = document.getElementById("qr");
+      img.src = "https://api.qrserver.com/v1/create-qr-code/?size=360x360&data=" + encodeURIComponent(url);
+      img.onerror = () => (img.style.display = "none");
+    }).catch(() => {});
+  </script>
+</body>
+</html>

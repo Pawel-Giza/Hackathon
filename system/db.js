@@ -30,7 +30,7 @@ const SCHEMA = `
 CREATE TABLE IF NOT EXISTS branze (
   id TEXT PRIMARY KEY,               -- slug, np. "it"
   nazwa TEXT NOT NULL,
-  ikona TEXT NOT NULL DEFAULT '🏢',
+  ikona TEXT NOT NULL DEFAULT '',
   pkd TEXT NOT NULL DEFAULT '[]',     -- JSON: działy PKD 2025 do dopasowania
   kolejnosc INTEGER NOT NULL DEFAULT 0
 );
@@ -114,6 +114,37 @@ CREATE TABLE IF NOT EXISTS kontakty (
   status TEXT NOT NULL DEFAULT 'nowa',
   utworzono TEXT NOT NULL DEFAULT (datetime('now'))
 );
+CREATE TABLE IF NOT EXISTS specjalisci (       -- v2.5: ludzie z kompetencjami w firmach (za ich zgodą)
+  id TEXT PRIMARY KEY,
+  firmaId TEXT NOT NULL REFERENCES firmy(id) ON DELETE CASCADE,
+  imie TEXT NOT NULL,                -- imię i inicjał nazwiska, bez pełnych danych osobowych
+  stanowisko TEXT,
+  dziedzina TEXT NOT NULL REFERENCES branze(id),
+  umiejetnosci TEXT NOT NULL DEFAULT '[]',   -- JSON: [{ "nazwa": "Spawanie TIG", "poziom": 1..3 }]
+  lata INTEGER,                      -- lata doświadczenia
+  konsultacje INTEGER NOT NULL DEFAULT 1,   -- 1 = chętnie doradzi innym firmom
+  przyklad INTEGER NOT NULL DEFAULT 0,
+  utworzono TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS watki (             -- v2.5: wymiana doświadczeń między firmami
+  id TEXT PRIMARY KEY,
+  firmaId TEXT NOT NULL REFERENCES firmy(id) ON DELETE CASCADE,
+  rodzaj TEXT NOT NULL CHECK (rodzaj IN ('pytanie','doswiadczenie')),
+  dziedzina TEXT NOT NULL REFERENCES branze(id),
+  tytul TEXT NOT NULL,
+  tresc TEXT NOT NULL,
+  przyklad INTEGER NOT NULL DEFAULT 0,
+  utworzono TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS porady (
+  id TEXT PRIMARY KEY,
+  watekId TEXT NOT NULL REFERENCES watki(id) ON DELETE CASCADE,
+  firmaId TEXT NOT NULL REFERENCES firmy(id) ON DELETE CASCADE,
+  specjalistaId TEXT REFERENCES specjalisci(id) ON DELETE SET NULL,
+  tresc TEXT NOT NULL,
+  pomocne TEXT NOT NULL DEFAULT '[]',  -- JSON: id firm, które oznaczyły poradę jako pomocną
+  utworzono TEXT NOT NULL DEFAULT (datetime('now'))
+);
 CREATE TABLE IF NOT EXISTS dziennik (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   tekst TEXT NOT NULL,
@@ -122,5 +153,5 @@ CREATE TABLE IF NOT EXISTS dziennik (
 `;
 
 export function wipe(db) {
-  db.exec("DELETE FROM kontakty; DELETE FROM wiadomosci; DELETE FROM lancuchy; DELETE FROM dziennik; DELETE FROM oceny; DELETE FROM odpowiedzi; DELETE FROM potrzeby; DELETE FROM firmy; DELETE FROM branze;");
+  db.exec("DELETE FROM porady; DELETE FROM watki; DELETE FROM specjalisci; DELETE FROM kontakty; DELETE FROM wiadomosci; DELETE FROM lancuchy; DELETE FROM dziennik; DELETE FROM oceny; DELETE FROM odpowiedzi; DELETE FROM potrzeby; DELETE FROM firmy; DELETE FROM branze;");
 }

@@ -9,13 +9,14 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/style.css">
+  <script>(function(){var d=localStorage.getItem("kr-dark");if(d==="1"||(d===null&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")})()</script>
 </head>
 <body class="landing">
   <a class="skip" href="#problem">Przejdź do treści</a>
   <header class="top">
     <a class="logo" href="/">Kraśnik <b>Razem</b></a>
     <nav class="lnav"><a href="#problem">Problem</a><a href="#jak">Jak to działa</a><a href="#lancuch">Łańcuchy</a><a href="#dostepnosc">Dostępność</a></nav>
-    <a class="btn" href="/app">Otwórz aplikację</a>
+    <div class="btnrow topbtns"><button class="btn ghost sm" id="dark" type="button" aria-label="Tryb ciemny">Ciemny</button><a class="btn" href="/app">Otwórz aplikację</a></div>
   </header>
 
   <section class="hero">
@@ -74,9 +75,10 @@
           <li>Wizytówki firm z danymi z rejestru, opiniami i terminowością</li>
           <li>Rekomendacje dla Twojej firmy i działu: sprzedaż, zakupy, logistyka…</li>
           <li>Łańcuchy dostawców z liczeniem kilometrów</li>
+          <li>Wymiana doświadczeń między firmami i baza specjalistów z ich umiejętnościami</li>
           <li>Panel dla KCPiI: których usług w powiecie brakuje</li>
         </ul>
-        <a class="btn" href="/app">Otwórz aplikację</a>
+        <div class="btnrow"><a class="btn" href="/app">Otwórz aplikację</a><a class="btn ghost" href="/telefon">Podgląd na dwóch telefonach</a></div>
       </div>
     </div>
   </div></section>
@@ -120,5 +122,6 @@
         ${n.komentarz ? `<div class="quote"><span class="stars">${"★".repeat(n.gwiazdki)}</span> „${esc(n.komentarz)}”</div>` : ""}</div>`).join("");
     }).catch(() => {});
   </script>
+<script>document.getElementById("dark").onclick=function(){var on=document.documentElement.classList.toggle("dark");localStorage.setItem("kr-dark",on?"1":"0");this.setAttribute("aria-pressed",on)};document.getElementById("dark").setAttribute("aria-pressed",document.documentElement.classList.contains("dark"))</script>
 </body>
 </html>

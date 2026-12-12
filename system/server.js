@@ -135,6 +135,7 @@ export function createApp(db) {
       firmy: c("SELECT COUNT(*) n FROM firmy WHERE EXISTS (SELECT 1 FROM json_each(firmy.branze) WHERE value=?)", b.id),
       otwarte: c("SELECT COUNT(*) n FROM potrzeby WHERE branza=? AND status='otwarta'", b.id),
       zrealizowane: c("SELECT COUNT(*) n FROM potrzeby WHERE branza=? AND status='zrealizowana'", b.id),
+      watki: c("SELECT COUNT(*) n FROM watki WHERE dziedzina=?", b.id), specjalisci: c("SELECT COUNT(*) n FROM specjalisci WHERE dziedzina=?", b.id),
     }));
     return {
       firmy: c("SELECT COUNT(*) n FROM firmy"), realne: c("SELECT COUNT(*) n FROM firmy WHERE realna=1"),
@@ -151,6 +152,8 @@ export function createApp(db) {
       ostatnieRealizacje: zrealizowane(5),
       kontakty: db.prepare("SELECT * FROM kontakty WHERE status='nowa' ORDER BY utworzono DESC, rowid DESC").all(),
       lancuchy: db.prepare("SELECT COUNT(*) n FROM lancuchy").get().n,
+      specjalisci: c("SELECT COUNT(*) n FROM specjalisci"), watki: c("SELECT COUNT(*) n FROM watki"),
+      kompetencje: umiejetnosci().slice(0, 10),
     };
   }
 
@@ -190,6 +193,7 @@ export function createApp(db) {
         JOIN potrzeby p ON p.id=o.potrzebaId JOIN firmy f ON f.id=o.odId WHERE o.dlaId=? ORDER BY o.utworzono DESC`).all(p.id),
       ogloszenia: db.prepare("SELECT * FROM potrzeby WHERE firmaId=? ORDER BY utworzono DESC").all(p.id).map(need),
       wykonane: db.prepare("SELECT * FROM potrzeby WHERE wykonawcaId=? ORDER BY utworzono DESC").all(p.id).map(need),
+      specjalisci: db.prepare("SELECT * FROM specjalisci WHERE firmaId=? ORDER BY lata DESC").all(p.id).map(spec),
     };
   });
   on("POST", "/api/firmy", (q, p, b) => {
@@ -397,6 +401,118 @@ export function createApp(db) {
   on("GET", "/api/kontakt", () => db.prepare("SELECT * FROM kontakty ORDER BY utworzono DESC, rowid DESC").all());
   on("POST", "/api/kontakt/:id/zalatwione", (q, p) => { db.prepare("UPDATE kontakty SET status='załatwiona' WHERE id=?").run(p.id); return { ok: true }; });
 
+  // ---------- v2.5: specjaliści w firmach i wymiana doświadczeń ----------
+  const POZIOM = { 1: "podstawowy", 2: "zaawansowany", 3: "ekspert" };
+  const porNa = db.prepare("SELECT COUNT(*) n FROM porady WHERE specjalistaId=?");
+  const spec = (x) => x && ({ ...x, umiejetnosci: P(x.umiejetnosci).map((u) => ({ ...u, opis: POZIOM[u.poziom] })), konsultacje: !!x.konsultacje, przyklad: !!x.przyklad,
+    firma: short(x.firmaId), porady: porNa.get(x.id).n });
+  const specOr404 = (id) => db.prepare("SELECT * FROM specjalisci WHERE id=?").get(id) || fail(404, "Nie ma takiego specjalisty");
+  // Umiejętności: "Spawanie TIG: 3" albo obiekty { nazwa, poziom }.
+  const parseU = (u) => (Array.isArray(u) ? u : String(u || "").split("\n")).map((x) => {
+    if (typeof x === "object" && x) return { nazwa: String(x.nazwa || "").trim(), poziom: Math.min(3, Math.max(1, Number(x.poziom) || 2)) };
+    const m = String(x).match(/^(.*?)(?:[:\-–]\s*([123]))?\s*$/); return { nazwa: (m?.[1] || "").trim(), poziom: Number(m?.[2]) || 2 };
+  }).filter((x) => x.nazwa).slice(0, 15);
+  function umiejetnosci() {
+    const M = new Map();
+    for (const r of db.prepare("SELECT umiejetnosci, firmaId FROM specjalisci").all()) for (const u of P(r.umiejetnosci)) {
+      const k = u.nazwa.toLowerCase(); const e = M.get(k) || { nazwa: u.nazwa, osoby: 0, firmy: new Set(), eksperci: 0 };
+      e.osoby++; e.firmy.add(r.firmaId); if (u.poziom === 3) e.eksperci++; M.set(k, e);
+    }
+    return [...M.values()].map((e) => ({ ...e, firmy: e.firmy.size })).sort((a, b) => b.osoby - a.osoby || a.nazwa.localeCompare(b.nazwa, "pl"));
+  }
+  const watek = (t) => t && ({ ...t, przyklad: !!t.przyklad, firma: short(t.firmaId),
+    porady: db.prepare("SELECT COUNT(*) n FROM porady WHERE watekId=?").get(t.id).n });
+  // Kto może pomóc w wątku: specjaliści z tej dziedziny + dopasowanie umiejętności do treści. Wynik z uzasadnieniem.
+  function polecani(t) {
+    return db.prepare("SELECT * FROM specjalisci WHERE firmaId<>? AND konsultacje=1").all(t.firmaId).map(spec).map((x) => {
+      const hit = x.umiejetnosci.filter((u) => sim(u.nazwa, t.tytul + " " + t.tresc) >= 0.5);
+      const powody = [x.dziedzina === t.dziedzina && "ta sama dziedzina", ...hit.map((u) => `${u.nazwa} (${u.opis})`), x.lata >= 10 && `${x.lata} lat doświadczenia`].filter(Boolean);
+      const wynik = (x.dziedzina === t.dziedzina ? 40 : 0) + hit.reduce((a, u) => a + 15 + u.poziom * 5, 0) + Math.min(10, x.lata || 0);
+      return { ...x, wynik: Math.min(100, wynik), powody };
+    }).filter((x) => x.wynik >= 45 && (x.dziedzina === t.dziedzina || x.powody.length > 1)).sort((a, b) => b.wynik - a.wynik).slice(0, 5);
+  }
+
+  on("GET", "/api/specjalisci", (q) => {
+    let rows = db.prepare("SELECT * FROM specjalisci ORDER BY lata DESC").all().map(spec);
+    if (q.dziedzina) rows = rows.filter((x) => x.dziedzina === q.dziedzina);
+    if (q.konsultacje) rows = rows.filter((x) => x.konsultacje);
+    if (q.umiejetnosc) { const u = q.umiejetnosc.toLowerCase(); rows = rows.filter((x) => x.umiejetnosci.some((s) => s.nazwa.toLowerCase() === u)); }
+    if (q.q) rows = rows.map((x) => ({ x, s: sim(q.q, [x.stanowisko, ...x.umiejetnosci.map((u) => u.nazwa)].join(" ")) })).filter((r) => r.s > 0).sort((a, b) => b.s - a.s).map((r) => r.x);
+    return rows;
+  });
+  on("GET", "/api/umiejetnosci", () => umiejetnosci());
+  on("POST", "/api/specjalisci", (q, p, b, req) => {
+    const f = me(req);
+    if (!b.zgoda) fail(400, "Potrzebna zgoda pracownika na pokazanie jego kompetencji w sieci");
+    const B = branzeMap(); if (!B[b.dziedzina]) fail(400, "Wybierz dziedzinę");
+    const U = parseU(b.umiejetnosci); if (!U.length) fail(400, "Dodaj co najmniej jedną umiejętność");
+    const id = uid("s");
+    db.prepare("INSERT INTO specjalisci (id,firmaId,imie,stanowisko,dziedzina,umiejetnosci,lata,konsultacje) VALUES (?,?,?,?,?,?,?,?)")
+      .run(id, f.id, req1(b.imie, "imię"), b.stanowisko || null, b.dziedzina, JSON.stringify(U), Number(b.lata) || null, b.konsultacje === false ? 0 : 1);
+    log(`Nowy specjalista w sieci: ${b.stanowisko || b.dziedzina} (${f.nazwa})`);
+    return spec(db.prepare("SELECT * FROM specjalisci WHERE id=?").get(id));
+  });
+  on("POST", "/api/specjalisci/:id", (q, p, b, req) => {
+    const f = me(req), x = specOr404(p.id);
+    if (x.firmaId !== f.id) fail(403, "Specjalistów edytuje tylko ich firma");
+    const U = b.umiejetnosci != null ? parseU(b.umiejetnosci) : P(x.umiejetnosci);
+    db.prepare("UPDATE specjalisci SET imie=?, stanowisko=?, dziedzina=?, umiejetnosci=?, lata=?, konsultacje=? WHERE id=?")
+      .run(b.imie ?? x.imie, b.stanowisko ?? x.stanowisko, b.dziedzina ?? x.dziedzina, JSON.stringify(U), b.lata != null ? Number(b.lata) || null : x.lata, b.konsultacje != null ? (b.konsultacje ? 1 : 0) : x.konsultacje, x.id);
+    return spec(db.prepare("SELECT * FROM specjalisci WHERE id=?").get(x.id));
+  });
+  on("POST", "/api/specjalisci/:id/usun", (q, p, b, req) => {
+    const f = me(req), x = specOr404(p.id);
+    if (x.firmaId !== f.id) fail(403, "Specjalistów usuwa tylko ich firma");
+    db.prepare("DELETE FROM specjalisci WHERE id=?").run(x.id); return { ok: true };
+  });
+
+  on("GET", "/api/wymiana", (q) => {
+    let rows = db.prepare("SELECT * FROM watki ORDER BY utworzono DESC, rowid DESC").all().map(watek);
+    if (q.dziedzina) rows = rows.filter((t) => t.dziedzina === q.dziedzina);
+    if (q.rodzaj) rows = rows.filter((t) => t.rodzaj === q.rodzaj);
+    if (q.bez_porad) rows = rows.filter((t) => !t.porady);
+    if (q.q) { const s = q.q.toLowerCase(); rows = rows.filter((t) => (t.tytul + " " + t.tresc).toLowerCase().includes(s)); }
+    return rows;
+  });
+  on("GET", "/api/wymiana/:id", (q, p) => {
+    const t = db.prepare("SELECT * FROM watki WHERE id=?").get(p.id) || fail(404, "Nie ma takiego wątku");
+    const porady = db.prepare("SELECT * FROM porady WHERE watekId=? ORDER BY utworzono, rowid").all(t.id).map((a) => {
+      const pom = P(a.pomocne); return { ...a, pomocne: pom.length, pomocneOd: pom, firma: short(a.firmaId), specjalista: a.specjalistaId ? spec(db.prepare("SELECT * FROM specjalisci WHERE id=?").get(a.specjalistaId)) : null };
+    });
+    return { ...watek(t), porady, polecani: polecani(t) };
+  });
+  on("POST", "/api/wymiana", (q, p, b, req) => {
+    const f = me(req);
+    const rodzaj = ["pytanie", "doswiadczenie"].includes(b.rodzaj) ? b.rodzaj : "pytanie";
+    if (!branzeMap()[b.dziedzina]) fail(400, "Wybierz dziedzinę");
+    const id = uid("t");
+    db.prepare("INSERT INTO watki (id,firmaId,rodzaj,dziedzina,tytul,tresc) VALUES (?,?,?,?,?,?)").run(id, f.id, rodzaj, b.dziedzina, req1(b.tytul, "tytuł"), req1(b.tresc, "treść"));
+    const t = db.prepare("SELECT * FROM watki WHERE id=?").get(id);
+    log(`${rodzaj === "pytanie" ? "Pytanie" : "Doświadczenie"} w wymianie: ${t.tytul} (${f.nazwa})`);
+    // Powiadom firmy, których specjaliści mogą pomóc.
+    const fids = new Set(polecani(t).map((x) => x.firmaId));
+    fids.forEach((fid) => notify(fid, { typ: "pytanie", id, tytul: t.tytul, od: f.nazwa, watek: true }));
+    return { ...watek(t), powiadomiono: fids.size };
+  });
+  on("POST", "/api/wymiana/:id/porady", (q, p, b, req) => {
+    const f = me(req);
+    const t = db.prepare("SELECT * FROM watki WHERE id=?").get(p.id) || fail(404, "Nie ma takiego wątku");
+    let sid = b.specjalistaId || null;
+    if (sid) { const x = specOr404(sid); if (x.firmaId !== f.id) fail(403, "Możesz wskazać tylko specjalistę z Twojej firmy"); }
+    const id = uid("p");
+    db.prepare("INSERT INTO porady (id,watekId,firmaId,specjalistaId,tresc) VALUES (?,?,?,?,?)").run(id, t.id, f.id, sid, req1(b.tresc, "treść"));
+    if (t.firmaId !== f.id) notify(t.firmaId, { typ: "porada", id: t.id, tytul: t.tytul, od: f.nazwa, watek: true });
+    return { ok: true, id };
+  });
+  on("POST", "/api/porady/:id/pomocna", (q, p, b, req) => {
+    const f = me(req);
+    const a = db.prepare("SELECT * FROM porady WHERE id=?").get(p.id) || fail(404, "Nie ma takiej porady");
+    if (a.firmaId === f.id) fail(409, "Nie można ocenić własnej porady");
+    const pom = new Set(P(a.pomocne)); pom.has(f.id) ? pom.delete(f.id) : pom.add(f.id);
+    db.prepare("UPDATE porady SET pomocne=? WHERE id=?").run(JSON.stringify([...pom]), a.id);
+    return { pomocne: pom.size, moja: pom.has(f.id) };
+  });
+
   on("GET", "/api/szukaj", (q) => szukaj(q.q || ""));
   on("GET", "/api/panel", () => panel());
   on("GET", "/api/dzialy", () => Object.entries(DZIALY).map(([id, d]) => ({ id, nazwa: d.nazwa, opis: d.opis })));
@@ -439,7 +555,7 @@ export function createApp(db) {
         fail(404, "Nie ma takiego adresu");
       }
       if (req.method === "OPTIONS") { res.writeHead(204, { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type,x-firma" }); return res.end(); }
-      const page = { "/": "index.html", "/app": "app.html", "/app/": "app.html", "/regulamin": "regulamin.html", "/prezentacja": "prezentacja.html" }[url.pathname];
+      const page = { "/": "index.html", "/app": "app.html", "/app/": "app.html", "/regulamin": "regulamin.html", "/prezentacja": "prezentacja.html", "/telefon": "telefon.html" }[url.pathname];
       const path = normalize(join(PUB, page || decodeURIComponent(url.pathname)));
       if (!path.startsWith(PUB)) fail(403, "Brak dostępu");
       const data = await readFile(path).catch(() => readFile(join(PUB, "index.html")));

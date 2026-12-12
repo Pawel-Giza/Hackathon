@@ -11,6 +11,27 @@ function a11y() {
   $("#hc")?.setAttribute("aria-pressed", String(hc));
 }
 document.querySelectorAll("[data-fs]").forEach((b) => (b.onclick = () => { localStorage.setItem("kr-fs", b.dataset.fs); a11y(); }));
+// Tryb ciemny: zapamiętany wybór albo ustawienie systemu.
+function dark(on) { if (on != null) localStorage.setItem("kr-dark", on ? "1" : "0"); const d = document.documentElement.classList.toggle("dark", on ?? document.documentElement.classList.contains("dark"));
+  document.querySelectorAll("#dark, [data-dark]").forEach((b) => b.setAttribute("aria-pressed", String(d))); document.querySelector('meta[name="theme-color"]')?.setAttribute("content", d ? "#0f1620" : "#1f4e79"); }
+$("#dark") && ($("#dark").onclick = () => dark(!document.documentElement.classList.contains("dark")));
+dark();
+// Telefon: „Więcej” otwiera arkusz z pozostałymi zakładkami i ustawieniami.
+$("#more") && ($("#more").onclick = () => {
+  modal(`<h2 style="margin-top:0">Więcej</h2><div class="morelist">
+    <a href="#/lancuchy" data-close>Łańcuchy dostawców</a><a href="#/zrealizowane" data-close>Zrealizowane zlecenia</a><a href="#/panel" data-close>Panel KCPiI</a>
+    <a href="/regulamin">Regulamin i prywatność</a><a href="/">Strona główna</a></div>
+    <h3 style="margin-top:16px">Wygląd</h3><div class="a11y big">
+      <button data-fs2="16">A</button><button data-fs2="19">A+</button><button data-fs2="22">A++</button>
+      <button data-hc2>Kontrast</button><button data-dark>Ciemny</button></div>
+    <button class="btn callme" style="width:100%;margin-top:16px" id="callme4">Wolę kontakt telefoniczny, SMS lub e-mail</button>`);
+  const sync = () => { const fs = localStorage.getItem("kr-fs") || "16"; document.querySelectorAll("[data-fs2]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.fs2 === fs)));
+    $("[data-hc2]").setAttribute("aria-pressed", String(localStorage.getItem("kr-hc") === "1")); dark(); };
+  document.querySelectorAll("[data-fs2]").forEach((b) => (b.onclick = () => { localStorage.setItem("kr-fs", b.dataset.fs2); a11y(); sync(); }));
+  $("[data-hc2]").onclick = () => { localStorage.setItem("kr-hc", localStorage.getItem("kr-hc") === "1" ? "0" : "1"); a11y(); sync(); };
+  $("[data-dark]").onclick = () => { dark(!document.documentElement.classList.contains("dark")); sync(); };
+  $("#callme4").onclick = formKontakt; sync();
+});
 $("#hc") && ($("#hc").onclick = () => { localStorage.setItem("kr-hc", localStorage.getItem("kr-hc") === "1" ? "0" : "1"); a11y(); });
 a11y();
 // Preferowany sposób kontaktu (jak się z firmą kontaktować) – osobno od dostępności (dla kogo firma jest przystosowana).
@@ -75,35 +96,35 @@ function live() {
   S.es = new EventSource(`/api/zdarzenia?firma=${encodeURIComponent(S.me)}`);
   S.es.onmessage = (m) => {
     const e = JSON.parse(m.data);
-    const head = { ogloszenie: "Nowe ogłoszenie dla Ciebie", oferta: "Nowa oferta na Twoje ogłoszenie", wiadomosc: "Nowa wiadomość" }[e.typ] || "Powiadomienie";
+    const head = { ogloszenie: "Nowe ogłoszenie dla Ciebie", oferta: "Nowa oferta na Twoje ogłoszenie", wiadomosc: "Nowa wiadomość", pytanie: "Pytanie do Waszych specjalistów", porada: "Nowa odpowiedź w wymianie" }[e.typ] || "Powiadomienie";
     const body = e.typ === "ogloszenie" ? `${e.od}: ${e.tytul}${e.km != null ? ` (${String(e.km).replace(".", ",")} km)` : ""}${e.pilne ? " – pilne" : ""}`
-      : e.typ === "oferta" ? `${e.od} odpowiada na „${e.tytul}”${e.cena ? `, ${e.cena}` : ""}` : `${e.od}: ${e.tekst}`;
-    const el = $("#live"); el.innerHTML = `<b>${esc(head)}</b><span>${esc(body)}</span><a class="btn sm" href="#/potrzeba/${e.id}">Zobacz</a><button class="x" aria-label="Zamknij">×</button>`;
+      : e.typ === "oferta" ? `${e.od} odpowiada na „${e.tytul}”${e.cena ? `, ${e.cena}` : ""}` : e.watek ? `${e.od}: ${e.tytul}` : `${e.od}: ${e.tekst}`;
+    const el = $("#live"); el.innerHTML = `<b>${esc(head)}</b><span>${esc(body)}</span><a class="btn sm" href="#/${e.watek ? "watek" : "potrzeba"}/${e.id}">Zobacz</a><button class="x" aria-label="Zamknij">×</button>`;
     el.hidden = false; el.querySelector(".x").onclick = () => (el.hidden = true); el.querySelector("a").onclick = () => (el.hidden = true);
     navigator.vibrate?.([200, 100, 200]);
     try { const a = new AudioContext(), o = a.createOscillator(); o.frequency.value = 880; o.connect(a.destination); o.start(); o.stop(a.currentTime + 0.15); } catch {}
     if (window.Notification?.permission === "granted") new Notification(head, { body, icon: "/icon.svg" });
-    if (["profil", "gielda"].includes(S.view)) route();
+    if (["profil", "gielda", "wymiana"].includes(S.view)) route();
   };
 }
 function route() {
   const [, v = "", id] = location.hash.split("/");
-  const tab = { "": "gielda", potrzeba: "gielda", firma: "firmy", lancuch: "lancuchy" }[v] || v;
-  document.querySelectorAll("#nav a").forEach((a) => a.classList.toggle("on", a.dataset.v === tab));
+  const tab = { "": "gielda", potrzeba: "gielda", firma: "firmy", lancuch: "lancuchy", watek: "wymiana" }[v] || v;
+  document.querySelectorAll("#nav a, #more").forEach((a) => a.classList.toggle("on", a.dataset.v === tab || (a.id === "more" && ["lancuchy", "zrealizowane", "panel"].includes(tab))));
   S.view = tab; side();
-  const views = { "": vGielda, potrzeba: vPotrzeba, firmy: vFirmy, firma: vFirma, panel: vPanel, profil: vProfil, zrealizowane: vZrealizowane, lancuchy: vLancuchy, lancuch: vLancuch };
+  const views = { "": vGielda, potrzeba: vPotrzeba, firmy: vFirmy, firma: vFirma, panel: vPanel, profil: vProfil, zrealizowane: vZrealizowane, lancuchy: vLancuchy, lancuch: vLancuch, wymiana: vWymiana, watek: vWatek };
   (views[v] || vGielda)(id).catch((e) => ($("#app").innerHTML = `<p class="empty">${esc(e.message)}</p>`));
   window.scrollTo(0, 0);
 }
 
 // ---------- Boczny pasek: wszystkie branże ----------
 async function side() {
-  const filterable = ["gielda", "firmy", "zrealizowane"].includes(S.view);
+  const filterable = ["gielda", "firmy", "zrealizowane", "wymiana"].includes(S.view);
   if (S.view === "lancuchy") S.view = "gielda";
   const p = await api("/panel");
   const cnt = Object.fromEntries(p.branze.map((b) => [b.id, b]));
-  const num = (b) => S.view === "firmy" ? cnt[b.id].firmy : S.view === "zrealizowane" ? cnt[b.id].zrealizowane : cnt[b.id].otwarte;
-  const label = { gielda: "otwarte ogłoszenia", firmy: "firmy w sieci", zrealizowane: "zrealizowane zlecenia" }[S.view] || "otwarte ogłoszenia";
+  const num = (b) => S.view === "firmy" ? cnt[b.id].firmy : S.view === "zrealizowane" ? cnt[b.id].zrealizowane : S.view === "wymiana" ? cnt[b.id].watki + cnt[b.id].specjalisci : cnt[b.id].otwarte;
+  const label = { gielda: "otwarte ogłoszenia", firmy: "firmy w sieci", zrealizowane: "zrealizowane zlecenia", wymiana: "wątki i specjaliści" }[S.view] || "otwarte ogłoszenia";
   $("#side").innerHTML = `
     <div class="sidebox"><div class="sidehead">Branże <span class="small muted">· ${label}</span></div>
       <a class="sb ${!S.filtr ? "on" : ""}" data-b=""><span>Wszystkie branże</span></a>
@@ -143,7 +164,7 @@ function formKontakt() {
 $("#callme") && ($("#callme").onclick = formKontakt);
 function foot() {
   const k = S.kontakt;
-  $("#foot").innerHTML = `<button class="btn callme" id="callme3">Wolę kontakt telefoniczny, SMS lub e-mail</button><div>Kraśnik Razem · sieć współpracy firm powiatu kraśnickiego · <a href="/">strona główna</a> · <a href="/regulamin">regulamin i prywatność</a> · <a href="/prezentacja">prezentacja</a></div>
+  $("#foot").innerHTML = `<button class="btn callme" id="callme3">Wolę kontakt telefoniczny, SMS lub e-mail</button><div>Kraśnik Razem · sieć współpracy firm powiatu kraśnickiego · <a href="/">strona główna</a> · <a href="/regulamin">regulamin i prywatność</a> · <a href="/telefon">podgląd na telefonach</a> · <a href="/prezentacja">prezentacja</a></div>
     ${k ? `<div>Infolinia: <a href="tel:${k.telefon.replace(/\s/g, "")}">${esc(k.telefon)}</a> (${esc(k.godziny)})${k.przyklad ? " · numer przykładowy" : ""}</div>` : ""}`;
   $("#callme3").onclick = formKontakt;
 }
@@ -332,6 +353,7 @@ async function vFirma(id) {
           ${f.zrodlo ? `<p class="small muted">Źródło danych: ${srcText(f.zrodlo)}</p>` : ""}
           ${isOp && !f.zweryfikowana ? `<button class="btn sm" id="ver">✓ Zweryfikuj firmę (KCPiI)</button>` : ""}
         </div>
+        ${f.specjalisci.length ? `<h2>Specjaliści w firmie (${f.specjalisci.length})</h2><div class="grid">${f.specjalisci.map((x) => cardSpec(x, { firma: false })).join("")}</div>` : ""}
         <h2>Oceny i komentarze (${f.opinie.length})</h2>
         ${f.opinie.length ? `<div class="card dist"><div class="big">${f.ocena.avg}<span class="stars">★</span></div><div>${[5, 4, 3, 2, 1].map((g) => { const c = f.opinie.filter((o) => o.gwiazdki === g).length; return `<div class="drow"><span>${g}★</span><div class="bar"><i style="width:${(c / f.opinie.length) * 100}%"></i></div><span>${c}</span></div>`; }).join("")}</div></div>` : ""}
         <div class="list">${f.opinie.map((o) => `<div class="item review"><div><div><span class="stars">${"★".repeat(o.gwiazdki)}${"☆".repeat(5 - o.gwiazdki)}</span> <b>${esc(o.od)}</b> <span class="small muted">· ${date(o.utworzono)}</span></div><div class="rtext">${esc(o.komentarz || "(bez komentarza)")}</div><div class="small muted">Zlecenie: ${esc(o.tytul)}</div></div></div>`).join("") || `<div class="muted">Brak opinii. Opinię można wystawić tylko po zleceniu zrealizowanym w systemie, więc nie da się jej dopisać „od znajomego”.</div>`}</div>
@@ -345,6 +367,7 @@ async function vFirma(id) {
         ${f.wykonane.length ? `<div class="card" style="margin-top:12px"><h3>Wykonane zlecenia</h3><div class="list" style="margin-top:8px">${f.wykonane.map(miniNeed).join("")}</div></div>` : ""}
       </aside>
     </div>`;
+  bindAsk();
   $("#ver") && ($("#ver").onclick = async () => { try { await api(`/firmy/${id}/weryfikuj`, {}); toast("Zweryfikowano"); await loadFirmy(); route(); } catch (e) { toast(e.message); } });
 }
 const miniNeed = (n) => `<a class="item" href="#/potrzeba/${n.id}"><div><b>${esc(n.tytul)}</b><div class="small muted">${bName(n.branza)}</div></div><span class="status ${n.status}">${n.status}</span></a>`;
@@ -397,6 +420,7 @@ async function vProfil() {
   S.dzial = S.dzial || "sprzedaz";
   // Maks. 3 zapytania naraz: przeglądarka ma limit połączeń, a jedno zajmują powiadomienia na żywo.
   const [f, okazje, akt] = await Promise.all([api(`/firmy/${S.me}`), api(`/firmy/${S.me}/okazje`), api(`/firmy/${S.me}/aktywnosc`)]);
+  const spec = f.specjalisci;
   const [doOceny, dzialy, rek] = await Promise.all([api(`/firmy/${S.me}/do-oceny`), api("/dzialy"), api(`/firmy/${S.me}/rekomendacje?dzial=${S.dzial}`)]);
   $("#app").innerHTML = `
     <div class="card account">
@@ -417,6 +441,9 @@ async function vProfil() {
         <span class="rt"><b>${esc(r.nazwa)}</b>${r.przyklad ? ` <span class="tag ex">przykład</span>` : ""}<span class="small muted">${esc(r.kto || "")}</span>
         <span class="why">${r.powody.map((p) => `<span>${esc(p)}</span>`).join("")}</span></span></a></li>`).join("") || `<li class="small muted">Brak dopasowań w tym dziale. Uzupełnij ofertę i pole „Czego regularnie szukacie”.</li>`}</ol>
     </section>
+    <section class="card" aria-labelledby="sp-h"><div class="rek-head"><div><h2 id="sp-h" style="margin:0">Specjaliści w Twojej firmie (${spec.length})</h2>
+      <p class="small muted" style="margin:2px 0 0">Kto zna się na czym. Inne firmy mogą poprosić o radę w wymianie doświadczeń.</p></div><button class="btn sm" id="addspec">+ Dodaj specjalistę</button></div>
+      <div class="grid" style="margin-top:12px">${spec.map((x) => cardSpec(x, { firma: false }).replace(/<\/div>\s*$/, `<div class="btnrow"><button class="btn ghost sm" data-es="${x.id}">Edytuj</button><button class="btn ghost sm" data-ds="${x.id}">Usuń</button></div></div>`)).join("") || `<p class="small muted">Nie dodano jeszcze specjalistów.</p>`}</div></section>
     ${!f.zatwierdzony ? `<div class="card notice"><b>Ten profil założyliśmy z danych publicznych.</b>
       <p class="small">Źródło: ${srcText(f.rejestr || f.zrodlo || "rejestry publiczne")}. Sprawdź dane, popraw je i zatwierdź. Dopiero wtedy profil jest Twój. Nie pobieramy danych z Facebooka.</p>
       <button class="btn" id="approve">Przejmuję i zatwierdzam profil</button></div>` : ""}
@@ -464,6 +491,9 @@ async function vProfil() {
       </aside>
     </div>`;
   document.querySelectorAll("[data-dz]").forEach((b) => (b.onclick = () => { S.dzial = b.dataset.dz; vProfil(); }));
+  $("#addspec").onclick = () => formSpec();
+  document.querySelectorAll("[data-es]").forEach((b) => (b.onclick = () => formSpec(spec.find((x) => x.id === b.dataset.es))));
+  document.querySelectorAll("[data-ds]").forEach((b) => (b.onclick = async () => { if (!confirm("Usunąć specjalistę z sieci?")) return; await api(`/specjalisci/${b.dataset.ds}/usun`, {}); toast("Usunięto"); vProfil(); }));
   const z = $("[name=zasieg]"); z.oninput = () => ($("#zv").textContent = z.value);
   $("#pf").onsubmit = async (e) => {
     e.preventDefault();
@@ -565,12 +595,128 @@ async function vPanel() {
           <div class="list">${p.luki.map((l) => `<div class="item"><div><b>${esc(l.nazwa)}</b><div class="small muted">otwarte potrzeby: ${l.otwarte} · ${l.wniosek}</div></div><span class="tag warn">luka</span></div>`).join("") || `<div class="muted small">Brak luk.</div>`}</div></div>
         <div class="card" style="margin-top:12px"><h3>Prośby o kontakt (${p.kontakty.length})</h3><p class="small muted">Osoby, które wolą telefon, SMS, e-mail albo spotkanie zamiast aplikacji (np. starsze lub niesłyszące).</p>
           <div class="list">${p.kontakty.map((k) => `<div class="item"><div><b>${esc(k.imie)}</b> · ${{ telefon: "oddzwonić", sms: "SMS", email: "e-mail", spotkanie: "spotkanie" }[k.sposob]}<div class="small">${esc(k.telefon || k.email || "")}</div><div class="small muted">${esc(k.sprawa || "")}</div></div><button class="btn sm ghost" data-kz="${k.id}">Załatwione</button></div>`).join("") || `<div class="small muted">Brak nowych próśb.</div>`}</div></div>
+        <div class="card" style="margin-top:12px"><h3>Baza kompetencji</h3><p class="small muted">${pl(p.specjalisci, "specjalista", "specjalistów", "specjalistów")} w firmach, ${pl(p.watki, "wątek", "wątki", "wątków")} wymiany doświadczeń. Najczęstsze umiejętności:</p>
+          <table><tr><th>Umiejętność</th><th>Osoby</th><th>Firmy</th><th>Eksperci</th></tr>${p.kompetencje.map((u) => `<tr><td>${esc(u.nazwa)}</td><td>${u.osoby}</td><td>${u.firmy}</td><td>${u.eksperci}</td></tr>`).join("")}</table>
+          <a class="small" href="#/wymiana/specjalisci">Wszyscy specjaliści →</a></div>
         <div class="card" style="margin-top:12px"><h3>Ostatnio zrealizowane</h3><div class="list" style="margin-top:8px">${p.ostatnieRealizacje.map((n) => `<a class="item" href="#/potrzeba/${n.id}"><div><b>${esc(n.tytul)}</b><div class="small muted">${esc(n.wykonawca?.nazwa)} · ${"★".repeat(n.gwiazdki || 0)}</div></div></a>`).join("")}</div><p class="small"><a href="#/zrealizowane">Wszystkie zrealizowane →</a></p></div>
         <div class="card" style="margin-top:12px"><h3>Ostatnie zdarzenia</h3><div class="small">${p.dziennik.map((d) => `<div style="padding:4px 0;border-bottom:1px solid var(--line)">${esc(d.tekst)}</div>`).join("")}</div></div>
       </aside>
     </div>`;
   document.querySelectorAll("[data-kz]").forEach((b) => (b.onclick = async () => { await api(`/kontakt/${b.dataset.kz}/zalatwione`, {}); toast("Oznaczono jako załatwione"); vPanel(); }));
   $("#reset").onclick = async () => { if (!confirm("Przywrócić dane demonstracyjne? Twoje zmiany znikną.")) return; await api("/reset", {}); await loadFirmy(); toast("Przywrócono dane demo"); route(); };
+}
+
+// ---------- Wymiana doświadczeń i specjaliści (v2.5) ----------
+const POZ = { 1: "podstawowy", 2: "zaawansowany", 3: "ekspert" };
+const dots = (n) => `<span class="lvl" aria-label="poziom: ${POZ[n]}" title="${POZ[n]}">${[1, 2, 3].map((i) => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</span>`;
+const RODZ = { pytanie: "Pytanie", doswiadczenie: "Doświadczenie" };
+function cardSpec(x, { firma = true } = {}) {
+  return `<div class="card spec">
+    <div class="spec-h"><div class="avatar sm" aria-hidden="true">${esc(x.imie.replace(/[^\p{L}]/gu, "").slice(0, 2).toUpperCase())}</div>
+      <div><b>${esc(x.imie)}</b>${x.przyklad ? ` <span class="tag ex">przykład</span>` : ""}<div class="small muted">${esc(x.stanowisko || "")}${x.lata ? ` · ${pl(x.lata, "rok", "lata", "lat")} doświadczenia` : ""}</div>
+      ${firma ? `<a class="small" href="#/firma/${x.firmaId}">${esc(x.firma?.nazwa || "")}</a>` : ""}</div></div>
+    <div class="tags"><span class="tag">${bName(x.dziedzina)}</span>${x.konsultacje ? `<span class="tag ok">chętnie doradzi</span>` : `<span class="tag">nie konsultuje</span>`}${x.porady ? `<span class="tag">${pl(x.porady, "porada", "porady", "porad")}</span>` : ""}</div>
+    <ul class="skills">${x.umiejetnosci.map((u) => `<li><span>${esc(u.nazwa)}</span>${dots(u.poziom)}</li>`).join("")}</ul>
+    ${x.konsultacje && x.firmaId !== S.me ? `<button class="btn ghost sm" data-ask="${x.dziedzina}" data-who="${esc(x.imie)}">Zapytaj w wymianie</button>` : ""}
+  </div>`;
+}
+function bindAsk() { document.querySelectorAll("[data-ask]").forEach((b) => (b.onclick = () => formWatek("pytanie", b.dataset.ask, b.dataset.who))); }
+const branzaOpts = (sel) => S.branze.map((b) => `<option value="${b.id}" ${b.id === sel ? "selected" : ""}>${esc(b.nazwa)}</option>`).join("");
+function formWatek(rodzaj = "pytanie", dz = "", who = "") {
+  modal(`<h2 style="margin-top:0">${rodzaj === "pytanie" ? "Zadaj pytanie innym firmom" : "Podziel się doświadczeniem"}</h2>
+    <p class="small muted">${rodzaj === "pytanie" ? "Specjaliści z tej dziedziny w innych firmach dostaną powiadomienie." : "Opisz, co Wam się sprawdziło albo czego unikać. Inne firmy mogą dopytać."}</p>
+    <form id="wf"><input type="hidden" name="rodzaj" value="${rodzaj}">
+      <label>Dziedzina<select name="dziedzina" required>${branzaOpts(dz || me()?.branze?.[0])}</select></label>
+      <label>Tytuł<input name="tytul" required placeholder="${rodzaj === "pytanie" ? "np. Jak przygotować firmę do KSeF?" : "np. Wspólny transport z sąsiednią firmą"}"></label>
+      <label>Treść<textarea name="tresc" required>${who ? `Pytanie do: ${esc(who)}. ` : ""}</textarea></label>
+      <button class="btn">${rodzaj === "pytanie" ? "Zadaj pytanie" : "Opublikuj"}</button></form>`);
+  $("#wf").onsubmit = async (e) => {
+    e.preventDefault();
+    try { const t = await api("/wymiana", Object.fromEntries(new FormData(e.target))); close();
+      toast(t.powiadomiono ? `Powiadomiono ${pl(t.powiadomiono, "firmę", "firmy", "firm")} ze specjalistami` : "Opublikowano"); location.hash = `#/watek/${t.id}`; } catch (err) { toast(err.message); }
+  };
+}
+async function vWymiana(tab) {
+  S.wtab = tab === "specjalisci" ? "specjalisci" : "watki";
+  const head = `<div class="head"><div><h1>Wymiana doświadczeń</h1><div class="muted">Firmy z powiatu pytają, radzą sobie nawzajem i pokazują swoich specjalistów.</div></div>
+      <div class="btnrow"><button class="btn" id="askq">Zadaj pytanie</button><button class="btn ghost" id="share">Podziel się doświadczeniem</button></div></div>
+    <div class="tabs" role="tablist"><a role="tab" class="tab ${S.wtab === "watki" ? "on" : ""}" aria-selected="${S.wtab === "watki"}" href="#/wymiana">Pytania i doświadczenia</a><a role="tab" class="tab ${S.wtab === "specjalisci" ? "on" : ""}" aria-selected="${S.wtab === "specjalisci"}" href="#/wymiana/specjalisci">Specjaliści w firmach</a></div>`;
+  S.w = S.w || { rodzaj: "", bez: false, q: "", sq: "", u: "", kons: false };
+  if (S.wtab === "watki") {
+    const qs = new URLSearchParams(Object.entries({ dziedzina: S.filtr, rodzaj: S.w.rodzaj, bez_porad: S.w.bez ? 1 : "", q: S.w.q }).filter(([, v]) => v));
+    const list = await api("/wymiana?" + qs);
+    $("#app").innerHTML = head + `
+      <form class="filters" id="wfil"><input name="q" value="${esc(S.w.q)}" placeholder="Szukaj w pytaniach" style="flex:1;min-width:180px">
+        <select name="rodzaj"><option value="">Wszystko</option><option value="pytanie" ${S.w.rodzaj === "pytanie" ? "selected" : ""}>Tylko pytania</option><option value="doswiadczenie" ${S.w.rodzaj === "doswiadczenie" ? "selected" : ""}>Tylko doświadczenia</option></select>
+        <label class="check"><input type="checkbox" name="bez" ${S.w.bez ? "checked" : ""}> Bez odpowiedzi</label><span class="small muted">${pl(list.length, "wątek", "wątki", "wątków")}</span></form>
+      ${chips()}
+      <div class="list">${list.map((t) => `<a class="item watek" href="#/watek/${t.id}"><div><div class="tags"><span class="tag ${t.rodzaj === "pytanie" ? "warn" : "ok"}">${RODZ[t.rodzaj]}</span><span class="tag">${bName(t.dziedzina)}</span>${t.przyklad ? `<span class="tag ex">przykład</span>` : ""}</div>
+        <b>${esc(t.tytul)}</b><div class="small muted">${esc(t.firma?.nazwa)} · ${date(t.utworzono)}</div></div><span class="count">${t.porady}<small>${t.porady === 1 ? "porada" : "porad"}</small></span></a>`).join("") || `<div class="empty card">Nie ma jeszcze wątków. Zadaj pierwsze pytanie.</div>`}</div>`;
+    const f = $("#wfil"), upd = () => { const d = new FormData(f); S.w.q = d.get("q"); S.w.rodzaj = d.get("rodzaj"); S.w.bez = !!d.get("bez"); vWymiana("watki"); };
+    f.onchange = upd; f.onsubmit = (e) => { e.preventDefault(); upd(); };
+  } else {
+    const qs = new URLSearchParams(Object.entries({ dziedzina: S.filtr, q: S.w.sq, umiejetnosc: S.w.u, konsultacje: S.w.kons ? 1 : "" }).filter(([, v]) => v));
+    const [list, umi] = await Promise.all([api("/specjalisci?" + qs), api("/umiejetnosci")]);
+    $("#app").innerHTML = head + `
+      <form class="filters" id="sfil"><input name="sq" value="${esc(S.w.sq)}" placeholder="Jakiej umiejętności szukasz? np. spawanie, KSeF, HACCP" style="flex:1;min-width:220px">
+        <label class="check"><input type="checkbox" name="kons" ${S.w.kons ? "checked" : ""}> Tylko chętni do konsultacji</label><button class="btn sm">Szukaj</button><span class="small muted">${pl(list.length, "specjalista", "specjalistów", "specjalistów")}</span></form>
+      <div class="chips" aria-label="Najczęstsze umiejętności"><button class="chip ${!S.w.u ? "on" : ""}" data-u="">Wszystkie umiejętności</button>${umi.slice(0, 14).map((u) => `<button class="chip ${S.w.u === u.nazwa ? "on" : ""}" data-u="${esc(u.nazwa)}">${esc(u.nazwa)} <small>${u.osoby}</small></button>`).join("")}</div>
+      <p class="small muted">Pokazujemy tylko imię i inicjał, za zgodą pracownika. Kontakt zawsze przez firmę.</p>
+      <div class="grid">${list.map((x) => cardSpec(x)).join("") || `<div class="empty card">Nikt nie pasuje. Zmień filtr albo zadaj pytanie w wymianie.</div>`}</div>`;
+    const f = $("#sfil"); f.onsubmit = (e) => { e.preventDefault(); const d = new FormData(f); S.w.sq = d.get("sq"); S.w.kons = !!d.get("kons"); vWymiana("specjalisci"); };
+    f.kons.onchange = () => f.requestSubmit();
+    document.querySelectorAll("[data-u]").forEach((b) => (b.onclick = () => { S.w.u = b.dataset.u; vWymiana("specjalisci"); }));
+    bindAsk();
+  }
+  bindChips(() => vWymiana(S.wtab));
+  $("#askq").onclick = () => formWatek("pytanie", S.filtr);
+  $("#share").onclick = () => formWatek("doswiadczenie", S.filtr);
+}
+async function vWatek(id) {
+  const t = await api(`/wymiana/${id}`);
+  const moi = (await api(`/firmy/${S.me}`)).specjalisci;
+  $("#app").innerHTML = `
+    <p><a href="#/wymiana">← Wymiana doświadczeń</a></p>
+    <div class="cols">
+      <div>
+        <div class="card"><div class="tags"><span class="tag ${t.rodzaj === "pytanie" ? "warn" : "ok"}">${RODZ[t.rodzaj]}</span><span class="tag">${bName(t.dziedzina)}</span>${t.przyklad ? `<span class="tag ex">przykład</span>` : ""}</div>
+          <h1>${esc(t.tytul)}</h1><div class="small muted"><a href="#/firma/${t.firmaId}">${esc(t.firma?.nazwa)}</a> · ${date(t.utworzono)}</div>
+          <p class="pre">${esc(t.tresc)}</p></div>
+        <h2>${t.rodzaj === "pytanie" ? "Odpowiedzi" : "Komentarze"} (${t.porady.length})</h2>
+        <div class="list">${t.porady.map((a) => `<div class="item porada"><div style="flex:1">
+            <div><b><a href="#/firma/${a.firmaId}">${esc(a.firma?.nazwa)}</a></b>${a.specjalista ? ` · ${esc(a.specjalista.imie)}, ${esc(a.specjalista.stanowisko || "")}` : ""} <span class="small muted">· ${date(a.utworzono)}</span></div>
+            ${a.specjalista ? `<div class="tags">${a.specjalista.umiejetnosci.slice(0, 3).map((u) => `<span class="tag">${esc(u.nazwa)} · ${u.opis}</span>`).join("")}</div>` : ""}
+            <p class="pre">${esc(a.tresc)}</p>
+            <button class="btn ghost sm" data-pom="${a.id}" aria-pressed="${a.pomocneOd.includes(S.me)}" ${a.firmaId === S.me ? "disabled" : ""}>Pomocne (${a.pomocne})</button></div></div>`).join("") || `<div class="empty card">Jeszcze nikt nie odpowiedział. Firmy ze specjalistami z tej dziedziny dostały powiadomienie.</div>`}</div>
+        <form id="pf2" class="card" style="margin-top:12px"><h3>${t.firmaId === S.me ? "Dopisz coś" : "Podziel się wiedzą"}</h3>
+          ${moi.length ? `<label>Odpowiada<select name="specjalistaId"><option value="">Firma (bez wskazania osoby)</option>${moi.map((x) => `<option value="${x.id}">${esc(x.imie)}, ${esc(x.stanowisko || "")}</option>`).join("")}</select></label>` : ""}
+          <label>Treść<textarea name="tresc" required placeholder="Co wiecie z praktyki? Co się sprawdziło, czego unikać?"></textarea></label>
+          <button class="btn">Wyślij</button></form>
+      </div>
+      <aside>
+        <div class="card"><h3>Kto może pomóc</h3><p class="small muted">Specjaliści z innych firm. Wynik to suma punktów: dziedzina, pasujące umiejętności, doświadczenie.</p>
+          <ol class="reklist">${t.polecani.map((x) => `<li><a href="#/firma/${x.firmaId}"><span class="score">${x.wynik}</span><span class="rt"><b>${esc(x.imie)}</b><span class="small muted">${esc(x.stanowisko || "")} · ${esc(x.firma?.nazwa)}</span><span class="why">${x.powody.map((p) => `<span>${esc(p)}</span>`).join("")}</span></span></a></li>`).join("") || `<li class="small muted">Brak specjalistów z tej dziedziny w sieci. KCPiI widzi to w panelu.</li>`}</ol></div>
+      </aside>
+    </div>`;
+  document.querySelectorAll("[data-pom]").forEach((b) => (b.onclick = async () => { try { await api(`/porady/${b.dataset.pom}/pomocna`, {}); vWatek(id); } catch (e) { toast(e.message); } }));
+  $("#pf2").onsubmit = async (e) => { e.preventDefault(); try { await api(`/wymiana/${id}/porady`, Object.fromEntries(new FormData(e.target))); toast("Dziękujemy za podzielenie się wiedzą"); vWatek(id); } catch (err) { toast(err.message); } };
+}
+function formSpec(x = null) {
+  modal(`<h2 style="margin-top:0">${x ? "Edytuj specjalistę" : "Dodaj specjalistę"}</h2>
+    <p class="small muted">Pokaż, kto w Twojej firmie zna się na czym. Inne firmy mogą poprosić o radę, a KCPiI widzi, jakie kompetencje są w powiecie. Podaj tylko imię i inicjał nazwiska.</p>
+    <form id="sf">
+      <div class="row"><label>Imię i inicjał<input name="imie" required value="${esc(x?.imie || "")}" placeholder="np. Marek K."></label><label>Stanowisko<input name="stanowisko" value="${esc(x?.stanowisko || "")}" placeholder="np. Operator CNC"></label></div>
+      <div class="row"><label>Dziedzina<select name="dziedzina">${branzaOpts(x?.dziedzina || me()?.branze?.[0])}</select></label><label>Lata doświadczenia<input name="lata" type="number" min="0" max="60" value="${x?.lata ?? ""}"></label></div>
+      <label>Umiejętności: każda w nowej linii, po dwukropku poziom (1 podstawowy, 2 zaawansowany, 3 ekspert)
+        <textarea name="umiejetnosci" required placeholder="Spawanie TIG: 3&#10;Czytanie rysunku technicznego: 2">${x ? esc(x.umiejetnosci.map((u) => `${u.nazwa}: ${u.poziom}`).join("\n")) : ""}</textarea></label>
+      <label class="check"><input type="checkbox" name="konsultacje" ${!x || x.konsultacje ? "checked" : ""}> Chętnie doradzi innym firmom w wymianie doświadczeń</label>
+      ${x ? "" : `<label class="check"><input type="checkbox" name="zgoda" required> Pracownik zgodził się na pokazanie imienia, inicjału i umiejętności w sieci</label>`}
+      <button class="btn">Zapisz</button></form>`);
+  $("#sf").onsubmit = async (e) => {
+    e.preventDefault();
+    const b = Object.fromEntries(new FormData(e.target)); b.konsultacje = !!b.konsultacje; b.zgoda = !!b.zgoda;
+    try { await api(x ? `/specjalisci/${x.id}` : "/specjalisci", b); close(); toast("Zapisano"); route(); } catch (err) { toast(err.message); }
+  };
 }
 
 init().catch((e) => ($("#app").innerHTML = `<p class="empty">Nie można połączyć z serwerem: ${esc(e.message)}</p>`));

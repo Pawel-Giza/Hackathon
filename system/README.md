@@ -7,7 +7,7 @@ Wymaga Node.js 22.5 lub nowszego. Nie trzeba instalować żadnych pakietów.
 ```
 node server.js          # strona główna: http://localhost:8080, aplikacja: http://localhost:8080/app
                         # telefon w tej samej sieci: adres wypisze się w konsoli
-npm test                # test całego scenariusza: 64 sprawdzenia na osobnej bazie w pamięci
+npm test                # test całego scenariusza: 84 sprawdzenia na osobnej bazie w pamięci
 npm run seed            # wyczyść bazę i wczytaj dane z data/*.json
 node scripts/import-csv.mjs firmy.csv   # dodaj firmy z pliku CSV
 ```
@@ -26,6 +26,10 @@ node scripts/import-csv.mjs firmy.csv   # dodaj firmy z pliku CSV
 | **Strona główna** (`/`) | krótko: problem (liczby ze źródłami), 4 kroki, łańcuch, podgląd aplikacji, dostępność; liczniki na żywo |
 | **Rekomendacje** (Moja firma) | dopasowanie do firmy i działu (sprzedaż, zakupy, produkcja, logistyka, kadry, marketing, administracja); wynik 0–100 z rozpisaniem punktów |
 | **Powiadomienia na żywo** | `/api/zdarzenia` (SSE): nowe pasujące ogłoszenie, oferta, wiadomość; baner, wibracja, dźwięk na telefonie |
+| **Wymiana doświadczeń** (`#/wymiana`) | pytania i doświadczenia między firmami, odpowiedzi ze wskazaniem specjalisty, „pomocne”, lista „kto może pomóc” z wynikiem i uzasadnieniem; pytanie powiadamia firmy, które mają specjalistę z tej dziedziny |
+| **Specjaliści** (`#/wymiana/specjalisci`, Moja firma) | osoby w firmach z umiejętnościami i poziomem (podstawowy, zaawansowany, ekspert), latami doświadczenia, „chętnie doradzi”; tylko imię i inicjał, za zgodą pracownika; panel KCPiI: baza kompetencji |
+| **Wygląd** | pełna szerokość ekranu, tryb ciemny (przycisk „Ciemny”, domyślnie wg systemu), na telefonie dolny pasek 5 zakładek i „Więcej” |
+| **Podgląd na telefonach** (`/telefon`) | dwa telefony obok siebie (np. Firma X i przewoźnik) do pokazania powiadomień na jednym ekranie; adres i QR do otwarcia na prawdziwym telefonie |
 | **Regulamin** (`/regulamin`) | wersja robocza: zasady konta, ocen, RODO |
 | **Prezentacja** (`/prezentacja`) | slajdy w przeglądarce: strzałki, N notatki, F pełny ekran; liczby na żywo z aplikacji; adres i QR na koniec |
 | **Łańcuchy** (`#/lancuchy`) | produkt wymagający kilku firm: etapy (np. cięcie → nadruk → transport), każdy etap to osobne ogłoszenie dla innej branży; km do lokalnych wykonawców vs dostawca spoza powiatu (założenie w `data/zalozenia.json`) |
