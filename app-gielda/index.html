@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kraśnik Razem: Giełda</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="phone">
+    <header class="top">
+      <div>
+        <div class="brand" id="brand"></div>
+        <div class="slogan" id="slogan"></div>
+      </div>
+      <button class="reset" id="reset" title="Resetuj demo">↺</button>
+    </header>
+
+    <nav class="roles" id="roles">
+      <button data-role="firm" class="active">🏭 Firma</button>
+      <button data-role="farm">🌱 Rolnik</button>
+      <button data-role="city">🏛️ KCPiI</button>
+    </nav>
+
+    <main id="view"></main>
+
+    <nav class="tabs" id="tabs"></nav>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
