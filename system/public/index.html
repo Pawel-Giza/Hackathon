@@ -3,128 +3,120 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kraśnik Razem – sieć współpracy lokalnych firm</title>
-  <meta name="description" content="Lokalna giełda zleceń dla firm z powiatu kraśnickiego: ogłoszenia, wizytówki, oceny po wykonanych zleceniach, weryfikacja w KCPiI.">
+  <title>Kraśnik Razem – giełda zleceń dla firm z powiatu kraśnickiego</title>
+  <meta name="description" content="Firmy z powiatu kraśnickiego dodają ogłoszenia, a lokalni wykonawcy składają oferty. Oceny tylko po wykonanych zleceniach.">
   <meta name="theme-color" content="#1f4e79">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/icon.svg">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body class="landing">
+  <a class="skip" href="#problem">Przejdź do treści</a>
   <header class="top">
     <a class="logo" href="/">Kraśnik <b>Razem</b></a>
-    <nav class="lnav"><a href="#problem">Problem</a><a href="#jak">Jak działa</a><a href="#podglad">Podgląd</a><a href="#zlecenia">Zrealizowane</a><a href="#formy">Formy działalności</a></nav>
+    <nav class="lnav"><a href="#problem">Problem</a><a href="#jak">Jak to działa</a><a href="#lancuch">Łańcuchy</a><a href="#dostepnosc">Dostępność</a></nav>
     <a class="btn" href="/app">Otwórz aplikację</a>
   </header>
 
   <section class="hero">
     <div class="wrap">
-      <h1>Szukasz wykonawcy? Jest bliżej, niż myślisz</h1>
-      <p class="lead">Kraśnik Razem to giełda zleceń dla firm z powiatu kraśnickiego. Dodajesz ogłoszenie, czego potrzebujesz, a odpowiadają firmy z okolicy. Każdą z nich ocenili inni po wykonanych zleceniach.</p>
+      <h1>Zlecenia zostają w powiecie</h1>
+      <p class="lead">Firma pisze, czego potrzebuje. Odpowiadają firmy z okolicy, ocenione przez innych po wykonanych zleceniach.</p>
       <div class="cta"><a class="btn big" href="/app">Otwórz aplikację</a><a class="btn ghost big" href="#jak">Jak to działa</a></div>
-      <div class="live" id="live"><span><b>–</b> firm w sieci</span><span><b>–</b> otwartych ogłoszeń</span><span><b>–</b> zrealizowanych zleceń</span><span><b>–</b> branż</span></div>
-      <p class="small muted">Liczby na żywo z systemu (dane demonstracyjne).</p>
+      <div class="live" id="live"><span><b>–</b> firm w sieci</span><span><b>–</b> otwartych ogłoszeń</span><span><b>–</b> wykonanych zleceń</span></div>
+      <p class="small muted">Liczby na żywo z aplikacji. Na razie są to dane demonstracyjne.</p>
     </div>
   </section>
 
   <section id="problem"><div class="wrap">
-    <h2>W powiecie jest prawie 7,7 tys. firm, a większość działa w pojedynkę</h2>
-    <div class="stats">
-      <div><b>7 694</b>firm w powiecie<small>GUS, 2025</small></div>
-      <div><b>96,8%</b>to mikrofirmy, do 9 osób<small>GUS, BDL 2025</small></div>
-      <div><b>81%</b>średniej krajowej wynosi przeciętne wynagrodzenie<small>GUS, 2025</small></div>
-      <div><b>11,6%</b>to stopa bezrobocia<small>GUS, 2025</small></div>
+    <h2>Problem</h2>
+    <div class="stats three">
+      <div><b>10,6%</b>bezrobocie w powiecie, ponad dwa razy więcej niż w kraju (5,1%)<small><a href="https://stat.gov.pl/sygnalne/komunikaty-i-obwieszczenia/lista-komunikatow-i-obwieszczen/obwieszczenie-w-sprawie-przecietnej-stopy-bezrobocia-w-kraju-oraz-na-obszarze-powiatow-stan-na-dzien-30-czerwca-2025-r-,284,12.html" target="_blank" rel="noopener">GUS, stan na 30.06.2025</a></small></div>
+      <div><b>96,8%</b>firm w powiecie to mikrofirmy, do 9 osób<small>GUS, Bank Danych Lokalnych</small></div>
+      <div><b>310+</b>osób ma stracić pracę w FŁT, a część produkcji ma przejść do dostawców zewnętrznych<small><a href="https://www.bankier.pl/wiadomosc/Polski-gigant-zwolni-ponad-310-osob-To-dramat-dla-miasta-8909317.html" target="_blank" rel="noopener">Bankier</a></small></div>
     </div>
-    <div class="grid two">
-      <div class="card"><h3>Nie wiadomo, kto w okolicy co robi</h3><p>Wykonawców szuka się po znajomych albo w grupach na Facebooku. Kiedy nikogo się nie znajdzie, zamawia się u firmy z Lublina czy Warszawy, a pieniądze wyjeżdżają z powiatu.</p></div>
-      <div class="card"><h3>Mała firma nie ma czasu szukać klientów</h3><p>Mikrofirma nie ma działu sprzedaży. Często nie wie, że kilka ulic dalej ktoś potrzebuje dokładnie tego, co ona robi.</p></div>
-      <div class="card"><h3>Duże zakłady szukają poddostawców</h3><p>FŁT-Kraśnik zapowiedział, że część komponentów będą produkować dostawcy zewnętrzni (<a href="https://www.bankier.pl/wiadomosc/Polski-gigant-zwolni-ponad-310-osob-To-dramat-dla-miasta-8909317.html" target="_blank" rel="noopener">Bankier</a>). Te zlecenia mogą zostać w Kraśniku, jeśli zakład będzie wiedział, komu je dać.</p></div>
-      <div class="card"><h3>Nie wiadomo, komu zaufać</h3><p>Opinie w internecie łatwo dopisać. Przedsiębiorcy mówili nam wprost: „12 opinii, z czego dwie wystawiła siostra”. U nas ocenę można wystawić tylko po zleceniu wykonanym w systemie.</p></div>
-    </div>
+    <ul class="plain">
+      <li><b>Nie wiadomo, kto w okolicy co robi.</b> Wykonawców szuka się po znajomych, a gdy nikogo nie ma, zamawia się w Lublinie.</li>
+      <li><b>Mała firma nie ma handlowca.</b> Nie wie, że kilka ulic dalej ktoś potrzebuje tego, co ona robi.</li>
+      <li><b>Nie wiadomo, komu zaufać.</b> „12 opinii, z czego dwie wystawiła siostra”, mówił nam przedsiębiorca z Kraśnika.</li>
+    </ul>
   </div></section>
 
   <section id="jak" class="alt"><div class="wrap">
     <h2>Jak to działa</h2>
     <ol class="steps">
-      <li><b>Dodajesz ogłoszenie</b>Piszesz, czego potrzebujesz: usługę albo towar, ilość, budżet i termin.</li>
-      <li><b>System znajduje wykonawców</b>Pokazuje firmy z tej branży, najpierw zweryfikowane, dobrze oceniane i najbliższe. Wysyła im powiadomienie, także SMS-em.</li>
-      <li><b>Wybierasz ofertę</b>Firmy podają cenę i termin. Wybierasz jedną i termin jest od razu uzgodniony.</li>
-      <li><b>Oceniacie się nawzajem</b>Po wykonaniu zlecenia obie strony wystawiają ocenę. Trafia ona na wizytówkę firmy i pomaga kolejnym klientom.</li>
+      <li><b>Ogłoszenie</b>Firma pisze, czego potrzebuje, na kiedy i za ile.</li>
+      <li><b>Dopasowanie</b>Pasujące firmy z okolicy dostają powiadomienie na telefon.</li>
+      <li><b>Oferty</b>Wykonawcy podają cenę i termin. Można dopytać, potem wybrać.</li>
+      <li><b>Ocena</b>Po zleceniu obie strony wystawiają opinię i zaznaczają, czy był dotrzymany termin.</li>
     </ol>
   </div></section>
 
-  <section id="podglad"><div class="wrap">
+  <section id="lancuch"><div class="wrap">
+    <h2>Gdy potrzeba kilku firm: łańcuch</h2>
+    <p>Uchwyt z logo trzeba wyciąć, zadrukować i dowieźć. Każdy etap trafia do innej branży, a aplikacja pokazuje, ile kilometrów oszczędzasz, gdy wszyscy są z powiatu.</p>
+    <div class="chainflow" aria-label="Przykład łańcucha">
+      <div class="step done"><div class="num">1</div><div class="small muted">Produkcja</div><b>Cięcie i gięcie stali</b><div class="small">wybrany warsztat, 2 km</div></div><div class="arrow" aria-hidden="true">→</div>
+      <div class="step done"><div class="num">2</div><div class="small muted">Druk</div><b>Nadruk logo</b><div class="small">wybrana drukarnia, 1 km</div></div><div class="arrow" aria-hidden="true">→</div>
+      <div class="step"><div class="num">3</div><div class="small muted">Transport</div><b>Dowóz do klienta</b><div class="small">czeka na oferty</div></div>
+    </div>
+    <p class="small muted">Przykład poglądowy.</p>
+  </div></section>
+
+  <section id="podglad" class="alt"><div class="wrap">
     <h2>Tak wygląda aplikacja</h2>
     <div class="preview">
       <div class="phone"><iframe src="/app?jako=firma-x#/" title="Podgląd aplikacji na telefonie" loading="lazy"></iframe></div>
       <div>
-        <p class="lead2">Aplikacja działa w przeglądarce na komputerze i na telefonie. Nie trzeba nic instalować. Na telefonie można ją dodać do ekranu głównego jak zwykłą aplikację.</p>
+        <p>Działa w przeglądarce na komputerze i telefonie, bez instalowania.</p>
         <ul class="ticks">
-          <li><b>Giełda ogłoszeń</b> z podziałem na 20 branż</li>
-          <li><b>Wizytówki firm:</b> oferta, dane z rejestru, oceny i komentarze klientów</li>
-          <li><b>Konto firmy:</b> uzupełniasz profil, wybierasz branże i dostajesz ogłoszenia, które do Ciebie pasują</li>
-          <li><b>Zrealizowane zlecenia</b> widoczne dla wszystkich</li>
-          <li><b>Panel dla KCPiI:</b> których usług w powiecie brakuje</li>
+          <li>Giełda ogłoszeń w 20 branżach, z filtrami</li>
+          <li>Wizytówki firm z danymi z rejestru, opiniami i terminowością</li>
+          <li>Rekomendacje dla Twojej firmy i działu: sprzedaż, zakupy, logistyka…</li>
+          <li>Łańcuchy dostawców z liczeniem kilometrów</li>
+          <li>Panel dla KCPiI: których usług w powiecie brakuje</li>
         </ul>
-        <a class="btn" href="/app">Otwórz pełną wersję</a>
+        <a class="btn" href="/app">Otwórz aplikację</a>
       </div>
     </div>
   </div></section>
 
-  <section id="zlecenia" class="alt"><div class="wrap">
-    <h2>Ostatnio zrealizowane zlecenia</h2>
-    <p class="muted">Każda ocena pochodzi ze zlecenia wykonanego w systemie (tu: dane demonstracyjne).</p>
+  <section id="dostepnosc"><div class="wrap">
+    <h2>Dla każdego, także bez internetu</h2>
+    <div class="grid three">
+      <div class="card"><h3>Przez telefon</h3><p>Zostawiasz numer, a konsultant oddzwania i dodaje ogłoszenie za Ciebie.</p></div>
+      <div class="card"><h3>Bez dzwonienia</h3><p>Osoby niesłyszące załatwią wszystko SMS-em, e-mailem albo w aplikacji.</p></div>
+      <div class="card"><h3>Większy tekst</h3><p>Powiększenie tekstu i wysoki kontrast jednym przyciskiem.</p></div>
+    </div>
+  </div></section>
+
+  <section class="alt"><div class="wrap">
+    <h2>Ostatnio wykonane zlecenia</h2>
     <div class="grid two" id="done"></div>
-    <p class="center" style="margin-top:16px"><a class="btn ghost" href="/app#/zrealizowane">Zobacz wszystkie</a></p>
-  </div></section>
-
-  <section id="firmy"><div class="wrap">
-    <h2>Co mówią przedsiębiorcy z Kraśnika</h2>
-    <p class="muted">Z rozmów z przedsiębiorcami podczas KRAS/HACK 2026 (12.12.2026).</p>
-    <div class="pairs">
-      <div><span>„Firma ma maszynę, robi na niej A i B, ale nie wie, że może zrobić C i D”</span><b>Wizytówka z pełną ofertą, żeby inni wiedzieli, co jeszcze możesz zrobić</b></div>
-      <div><span>„Żeby ktoś mnie nie zawiódł dzień przed terminem”</span><b>Oceny tylko po wykonanym zleceniu, od obu stron</b></div>
-      <div><span>„Weryfikacja i pewność wykonania pracy”</span><b>Znaczek ✓ nadaje KCPiI po sprawdzeniu NIP i REGON</b></div>
-      <div><span>„Dogadywanie terminów między przedsiębiorcami”</span><b>Wykonawca proponuje termin, a wybór oferty od razu go zatwierdza</b></div>
-      <div><span>„Zyskać na prestiżu marki”</span><b>Zweryfikowana wizytówka z historią zleceń i opiniami</b></div>
-    </div>
-  </div></section>
-
-  <section id="formy" class="alt"><div class="wrap">
-    <h2>Dla każdej formy działalności</h2>
-    <p class="muted">Do sieci może dołączyć każdy, kto prowadzi działalność w powiecie. W Polsce działalność gospodarczą można prowadzić w tych formach:</p>
-    <div class="formy" id="formy"></div>
-  </div></section>
-
-  <section><div class="wrap">
-    <h2>Dla kogo</h2>
-    <div class="grid">
-      <div class="card"><h3>🏢 Małe firmy</h3><p>Nowi klienci z okolicy, w tym zlecenia od dużych zakładów, bez szukania na własną rękę.</p></div>
-      <div class="card"><h3>🏭 Duże zakłady</h3><p>Lokalni poddostawcy i serwis blisko zakładu: krócej i taniej w transporcie.</p></div>
-      <div class="card"><h3>🌾 Rolnicy</h3><p>Sprzedaż bez pośrednika. Ogłoszenia przychodzą SMS-em, a pomoc z rejestracją jest w KCPiI.</p></div>
-      <div class="card"><h3>🏛️ KCPiI i urząd</h3><p>Zbiorcze dane o tym, których usług w powiecie brakuje, a które się rozwijają.</p></div>
-    </div>
+    <details class="formy-det">
+      <summary>Kto może dołączyć? Każda forma działalności</summary>
+      <div class="formy" id="formy"></div>
+    </details>
   </div></section>
 
   <footer class="foot"><div class="wrap">
     <p id="info"></p>
-    <p><b>Zasady.</b> Firma sama zatwierdza swój profil. Nie pobieramy danych z Facebooka. Urząd widzi tylko dane zbiorcze. Platforma łączy firmy, a umowę zawierają one same.</p>
-    <p class="small muted">Projekt zespołu na KRAS/HACK 2026, wyzwanie 01 „Razem możemy więcej”. Punkt pomocy: Kraśnickie Centrum Przedsiębiorczości i Innowacji.</p>
+    <p>Firma sama zatwierdza swój profil. Nie pobieramy danych z Facebooka. Urząd widzi tylko dane zbiorcze. <a href="/regulamin">Regulamin i prywatność</a></p>
+    <p class="small muted">Projekt na KRAS/HACK 2026, wyzwanie 01 „Razem możemy więcej”.</p>
   </div></footer>
 
   <script>
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    fetch("/api/meta").then((r) => r.json()).then(({ branze, formy, kontakt, panel }) => {
+    fetch("/api/meta").then((r) => r.json()).then(({ formy, kontakt, panel }) => {
       const b = document.querySelectorAll("#live b");
-      b[0].textContent = panel.firmy; b[1].textContent = panel.otwarte; b[2].textContent = panel.zrealizowane; b[3].textContent = branze.length;
+      b[0].textContent = panel.firmy; b[1].textContent = panel.otwarte; b[2].textContent = panel.zrealizowane;
       const groups = [...new Set(formy.map((f) => f.grupa))].filter((g) => g !== "Sektor publiczny");
       document.getElementById("formy").innerHTML = groups.map((g) => `<div class="card"><h3>${esc(g)}</h3>${formy.filter((f) => f.grupa === g).map((f) => `<div class="forma"><b>${esc(f.nazwa)}</b><span>${esc(f.opis)}</span></div>`).join("")}</div>`).join("");
-      if (kontakt) document.getElementById("info").innerHTML = `<b>☎️ Infolinia dla interesantów:</b> <a href="tel:${kontakt.telefon.replace(/\s/g, "")}">${esc(kontakt.telefon)}</a> · ${esc(kontakt.godziny)} · ${esc(kontakt.miejsce)}${kontakt.przyklad ? " <span class='muted'>(numer przykładowy)</span>" : ""}`;
+      if (kontakt) document.getElementById("info").innerHTML = `<b>Infolinia:</b> <a href="tel:${kontakt.telefon.replace(/\s/g, "")}">${esc(kontakt.telefon)}</a>, ${esc(kontakt.godziny)}, ${esc(kontakt.miejsce)}${kontakt.przyklad ? " <span class='muted'>(numer przykładowy)</span>" : ""}`;
     }).catch(() => {});
     fetch("/api/zrealizowane").then((r) => r.json()).then((list) => {
-      document.getElementById("done").innerHTML = list.slice(0, 4).map((n) => `<div class="card"><div class="small muted">Zlecił(a): ${esc(n.firma?.nazwa)}</div><h3>${esc(n.tytul)}</h3>
-        <div class="small">Wykonawca: <b>${esc(n.wykonawca?.nazwa)}</b>${n.budzet ? " · " + esc(n.budzet) : ""}</div>
+      document.getElementById("done").innerHTML = list.slice(0, 2).map((n) => `<div class="card"><h3>${esc(n.tytul)}</h3>
+        <div class="small muted">${esc(n.wykonawca?.nazwa)} dla ${esc(n.firma?.nazwa)}</div>
         ${n.komentarz ? `<div class="quote"><span class="stars">${"★".repeat(n.gwiazdki)}</span> „${esc(n.komentarz)}”</div>` : ""}</div>`).join("");
     }).catch(() => {});
   </script>

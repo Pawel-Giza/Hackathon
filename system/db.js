@@ -17,6 +17,12 @@ export function open(file = process.env.DB_FILE || join(ROOT, "data", "system.db
     "zasieg INTEGER NOT NULL DEFAULT 30", "zatwierdzony INTEGER NOT NULL DEFAULT 0", "rejestr TEXT", "forma TEXT", "regon TEXT", "krs TEXT"]) {
     try { db.exec(`ALTER TABLE firmy ADD COLUMN ${col}`); } catch { /* już jest */ }
   }
+  // v2.3: łańcuchy, kilka kategorii, pilne, terminowość, dostępność.
+  const alter = (t, c) => { try { db.exec(`ALTER TABLE ${t} ADD COLUMN ${c}`); } catch { /* już jest */ } };
+  ["kategorie TEXT NOT NULL DEFAULT '[]'", "pilne INTEGER NOT NULL DEFAULT 0", "lancuchId TEXT", "etap INTEGER"].forEach((c) => alter("potrzeby", c));
+  ["dostepnosc TEXT NOT NULL DEFAULT '[]'", "kontaktPref TEXT"].forEach((c) => alter("firmy", c));
+  alter("oceny", "wTerminie INTEGER");
+  
   return db;
 }
 
@@ -83,6 +89,31 @@ CREATE TABLE IF NOT EXISTS oceny (
   utworzono TEXT NOT NULL DEFAULT (datetime('now')),
   UNIQUE (potrzebaId, odId)
 );
+CREATE TABLE IF NOT EXISTS lancuchy (
+  id TEXT PRIMARY KEY,
+  firmaId TEXT NOT NULL REFERENCES firmy(id) ON DELETE CASCADE,
+  tytul TEXT NOT NULL,
+  opis TEXT,
+  przyklad INTEGER NOT NULL DEFAULT 0,
+  utworzono TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS wiadomosci (
+  id TEXT PRIMARY KEY,
+  odpowiedzId TEXT NOT NULL REFERENCES odpowiedzi(id) ON DELETE CASCADE,
+  firmaId TEXT NOT NULL REFERENCES firmy(id) ON DELETE CASCADE,
+  tekst TEXT NOT NULL,
+  utworzono TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS kontakty (
+  id TEXT PRIMARY KEY,
+  imie TEXT NOT NULL,
+  telefon TEXT,
+  email TEXT,
+  sposob TEXT NOT NULL,
+  sprawa TEXT,
+  status TEXT NOT NULL DEFAULT 'nowa',
+  utworzono TEXT NOT NULL DEFAULT (datetime('now'))
+);
 CREATE TABLE IF NOT EXISTS dziennik (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   tekst TEXT NOT NULL,
@@ -91,5 +122,5 @@ CREATE TABLE IF NOT EXISTS dziennik (
 `;
 
 export function wipe(db) {
-  db.exec("DELETE FROM dziennik; DELETE FROM oceny; DELETE FROM odpowiedzi; DELETE FROM potrzeby; DELETE FROM firmy; DELETE FROM branze;");
+  db.exec("DELETE FROM kontakty; DELETE FROM wiadomosci; DELETE FROM lancuchy; DELETE FROM dziennik; DELETE FROM oceny; DELETE FROM odpowiedzi; DELETE FROM potrzeby; DELETE FROM firmy; DELETE FROM branze;");
 }

@@ -19,8 +19,9 @@
     "lng": 22.241,
     "zweryfikowana": 0,
     "realna": 1,
-    "zrodlo": "notatka 03/DotMedia (EMIS, ProvenExpert)",
-    "forma": "sp. z o.o."
+    "zrodlo": "notatka 03/DotMedia (EMIS, ProvenExpert); telefon wg katalogu firm https://prospeo.io/c/dotmedia-printing-house-revenue (niepotwierdzony)",
+    "forma": "sp. z o.o.",
+    "telefon": "507 035 422"
   },
   {
     "id": "nabor",
@@ -66,7 +67,8 @@
     "forma": "sa",
     "nip": "7150200738",
     "regon": "430459300",
-    "krs": "0000051491"
+    "krs": "0000051491",
+    "www": "https://flt.krasnik.pl"
   },
   {
     "id": "mesko",
@@ -190,8 +192,10 @@
     "lng": 22.2215,
     "zweryfikowana": 0,
     "realna": 1,
-    "zrodlo": "notatka 03/LGD Ziemi Kraśnickiej; adres biura: https://eu-cap-network.ec.europa.eu/networking/leader/lag-directory/poland/lokalna-grupa-dzialania-ziemi-krasnickiej_de",
+    "zrodlo": "notatka 03/LGD Ziemi Kraśnickiej; adres biura: https://eu-cap-network.ec.europa.eu/networking/leader/lag-directory/poland/lokalna-grupa-dzialania-ziemi-krasnickiej_de (adres, telefon i e-mail biura)",
     "forma": "organizacja",
-    "adres": "ul. Lubelska 115, 23-200 Kraśnik"
+    "adres": "ul. Lubelska 115, 23-200 Kraśnik",
+    "telefon": "81 825 27 27",
+    "email": "biuro@lgdkrasnik.pl"
   }
 ]

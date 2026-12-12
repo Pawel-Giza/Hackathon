@@ -22,11 +22,14 @@ export function createApp(db) {
   const ratingOf = db.prepare("SELECT ROUND(AVG(gwiazdki),1) avg, COUNT(*) n FROM oceny WHERE dlaId=?");
   const doneOf = db.prepare("SELECT COUNT(*) n FROM potrzeby WHERE wykonawcaId=? AND status='zrealizowana'");
   const firmRow = db.prepare("SELECT * FROM firmy WHERE id=?");
+  // Terminowość: odsetek zleceń oddanych w terminie (z ocen zleceniodawców).
+  const punctQ = db.prepare("SELECT COUNT(*) n, SUM(wTerminie) ok FROM oceny WHERE dlaId=? AND wTerminie IS NOT NULL");
+  const punctOf = (id) => { const r = punctQ.get(id); return r.n ? { proc: Math.round((r.ok / r.n) * 100), n: r.n } : null; };
   const firm = (f) => {
     if (!f) return f;
-    const x = { ...f, branze: P(f.branze), pkd: P(f.pkd), oferta: P(f.oferta), szukamy: P(f.szukamy || "[]"),
+    const x = { ...f, branze: P(f.branze), pkd: P(f.pkd), oferta: P(f.oferta), szukamy: P(f.szukamy || "[]"), dostepnosc: P(f.dostepnosc || "[]"),
       zweryfikowana: !!f.zweryfikowana, realna: !!f.realna, sms: !!f.sms, zatwierdzony: !!f.zatwierdzony,
-      ocena: ratingOf.get(f.id), realizacje: doneOf.get(f.id).n };
+      ocena: ratingOf.get(f.id), realizacje: doneOf.get(f.id).n, terminowosc: punctOf(f.id) };
     // Kompletność profilu: co jeszcze warto uzupełnić (pokazywane właścicielowi).
     const braki = [!x.opis && "opis", !x.oferta.length && "oferta", !x.szukamy.length && "czego szukacie",
       !(x.telefon || x.email) && "kontakt", !x.adres && "dokładny adres", !(x.regon || x.nip || x.typ !== "firma") && "NIP lub REGON", !x.zatwierdzony && "zatwierdzenie profilu", !x.zweryfikowana && "weryfikacja w KCPiI"].filter(Boolean);
@@ -39,20 +42,74 @@ export function createApp(db) {
     const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2;
     return Math.round(12742 * Math.asin(Math.sqrt(h)) * 10) / 10;
   };
-  const need = (n) => n && ({ ...n, przyklad: !!n.przyklad, firma: short(n.firmaId), wykonawca: n.wykonawcaId ? short(n.wykonawcaId) : null,
+  const kat = (n) => { const k = P(n.kategorie || "[]"); return k.length ? k : [n.branza]; };
+  const need = (n) => n && ({ ...n, kategorie: kat(n), pilne: !!n.pilne, przyklad: !!n.przyklad,
+    lancuch: n.lancuchId ? db.prepare("SELECT id, tytul FROM lancuchy WHERE id=?").get(n.lancuchId) : null, firma: short(n.firmaId), wykonawca: n.wykonawcaId ? short(n.wykonawcaId) : null,
     odpowiedzi: db.prepare("SELECT COUNT(*) n FROM odpowiedzi WHERE potrzebaId=?").get(n.id).n });
 
   // Dopasowanie: firmy z tej branży, bez ogłoszeniodawcy; zweryfikowane i dobrze oceniane wyżej, bliżej wyżej.
   function dopasuj(n) {
     const owner = firmRow.get(n.firmaId);
-    return db.prepare("SELECT * FROM firmy WHERE id<>? AND EXISTS (SELECT 1 FROM json_each(firmy.branze) WHERE value=?)")
-      .all(n.firmaId, n.branza).map(firm).map((f) => {
+    const K = kat(n);
+    return db.prepare("SELECT * FROM firmy WHERE id<>?").all(n.firmaId).map(firm).filter((f) => f.branze.some((b) => K.includes(b))).map((f) => {
         const d = km(owner, f);
         const score = (f.zweryfikowana ? 2 : 0) + (f.ocena.avg || 0) * 0.6 + f.realizacje * 0.3 - (d ?? 10) / 15;
-        const why = [f.zweryfikowana && "zweryfikowana", f.ocena.n && `${f.ocena.avg}★ (${f.ocena.n})`, d != null && `${d} km`].filter(Boolean);
+        const why = [f.zweryfikowana && "zweryfikowana", f.ocena.n && `${f.ocena.avg}★ (${f.ocena.n})`, d != null && `${String(d).replace(".", ",")} km`].filter(Boolean);
         return { ...short(f.id), oferta: f.oferta, km: d, score, dlaczego: why.join(" · ") };
       }).sort((a, b) => b.score - a.score).slice(0, 6);
   }
+
+  // Rdzenie słów (pierwsze 5 liter, bez polskich znaków) i podobieństwo tekstów 0..1.
+  const STEM_STOP = new Set(["kto", "ktor", "mi", "dla", "nas", "jest", "w", "z", "na", "do", "i", "oraz", "potrz", "szuka", "moze", "zrobi", "usług", "uslug"]);
+  const stems = (t) => String(t || "").split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2)
+    .map((w) => w.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l").slice(0, 5)).filter((w) => !STEM_STOP.has(w));
+  const sim = (a, b) => { const A = [...new Set(stems(a))], B = new Set(stems(b)); if (!A.length) return 0; return A.filter((w) => B.has(w) || [...B].some((x) => x.length >= 4 && w.length >= 4 && (x.startsWith(w) || w.startsWith(x)))).length / A.length; };
+
+  // Rekomendacje dla wybranej firmy i działu: przejrzysty wynik punktowy z uzasadnieniem.
+  const DZIALY = {
+    sprzedaz: { nazwa: "Sprzedaż", opis: "Ogłoszenia, na które Twoja firma może złożyć ofertę (pasują do Waszej oferty i branż).", typ: "ogloszenia" },
+    zakupy: { nazwa: "Zakupy", opis: "Dostawcy tego, co Wasza firma regularnie kupuje (pole „Czego regularnie szukacie”).", typ: "dostawcy" },
+    produkcja: { nazwa: "Produkcja", opis: "Podwykonawcy, obróbka i serwis maszyn w okolicy.", typ: "dostawcy", branze: ["produkcja", "motoryzacja", "energia", "drewno"] },
+    logistyka: { nazwa: "Logistyka", opis: "Przewoźnicy i magazyny blisko Twojej firmy.", typ: "dostawcy", branze: ["tsl"] },
+    kadry: { nazwa: "Kadry i BHP", opis: "Rekrutacja, szkolenia i BHP dla pracowników.", typ: "dostawcy", branze: ["kadry", "edukacja", "bezpieczenstwo"] },
+    marketing: { nazwa: "Marketing", opis: "Druk, reklama, strony www i sklepy internetowe.", typ: "dostawcy", branze: ["marketing", "it"] },
+    administracja: { nazwa: "Administracja i finanse", opis: "Księgowość, prawo, IT dla biura.", typ: "dostawcy", branze: ["finanse", "it"] },
+  };
+  function rekomendacje(firmaId, dzialId) {
+    const me = firm(firmRow.get(firmaId)) || fail(404, "Nie ma takiej firmy");
+    const D = DZIALY[dzialId] || fail(400, "Nieznany dział");
+    const B = branzeMap(), near = (d) => (d == null ? 0 : Math.max(0, 1 - d / me.zasieg));
+    let out = [];
+    if (D.typ === "ogloszenia") {
+      const oferta = [...me.oferta, me.opis].join(" ");
+      out = db.prepare("SELECT * FROM potrzeby WHERE status='otwarta' AND firmaId<>?").all(me.id).map(need).map((n) => {
+        const d = km(me, firmRow.get(n.firmaId)), br = n.kategorie.some((k) => me.branze.includes(k)), s = sim(`${n.tytul} ${n.opis || ""}`, oferta);
+        const pts = [[br, 40, "ogłoszenie z Waszej branży"], [s > 0, Math.round(35 * s), `pasuje do oferty (${Math.round(s * 100)}% słów)`],
+          [n.pilne, 10, "pilne: większa szansa na szybkie zlecenie"], [d != null && d <= me.zasieg, Math.round(10 * near(d)), `${String(d).replace(".", ",")} km od Was`],
+          [n.odpowiedzi === 0, 5, "nikt jeszcze nie złożył oferty"]].filter((x) => x[0] && x[1] > 0);
+        return { typ: "ogloszenie", id: n.id, nazwa: n.tytul, kto: n.firma?.nazwa, wynik: pts.reduce((a, x) => a + x[1], 0), powody: pts.map((x) => `+${x[1]} ${x[2]}`), relevant: br || s > 0 };
+      }).filter((x) => x.relevant);
+    } else {
+      const want = me.szukamy.join(" ");
+      out = db.prepare("SELECT * FROM firmy WHERE id<>?").all(me.id).map(firm).filter((f) => f.typ !== "instytucja").map((f) => {
+        const text = [f.nazwa, f.opis, ...f.oferta, ...f.branze.map((b) => B[b]?.nazwa)].join(" ");
+        const s = want ? sim(want, text) : 0, br = (D.branze || []).some((b) => f.branze.includes(b)), d = km(me, f);
+        const pts = [[br, 30, `działa w branży: ${f.branze.filter((b) => (D.branze || []).includes(b)).map((b) => B[b]?.nazwa).join(", ")}`],
+          [s > 0, Math.round(30 * s), `oferuje to, czego szukacie (${Math.round(s * 100)}% pozycji)`],
+          [f.zweryfikowana, 10, "zweryfikowana przez KCPiI"], [f.ocena.n, Math.round(((f.ocena.avg || 0) / 5) * 10), `ocena ${String(f.ocena.avg).replace(".", ",")}/5 (${f.ocena.n})`],
+          [f.terminowosc, Math.round((f.terminowosc?.proc || 0) / 10), `${f.terminowosc?.proc}% zleceń w terminie`],
+          [d != null && d <= me.zasieg, Math.round(10 * near(d)), `${String(d).replace(".", ",")} km od Was`]].filter((x) => x[0] && x[1] > 0);
+        return { typ: "firma", id: f.id, nazwa: f.nazwa, kto: f.miejscowosc, przyklad: !f.realna, wynik: pts.reduce((a, x) => a + x[1], 0), powody: pts.map((x) => `+${x[1]} ${x[2]}`), relevant: dzialId === "zakupy" ? s > 0 : br };
+      }).filter((x) => x.relevant);
+    }
+    out.sort((a, b) => b.wynik - a.wynik);
+    return { dzial: dzialId, nazwa: D.nazwa, opis: D.opis, wyniki: out.slice(0, 8).map(({ relevant, ...x }) => ({ ...x, wynik: Math.min(100, x.wynik) })),
+      brak: dzialId === "zakupy" && !me.szukamy.length ? "Uzupełnij w profilu pole „Czego regularnie szukacie”, a pokażemy dostawców." : null };
+  }
+
+  // Powiadomienia na żywo (Server-Sent Events): firma otwarta na telefonie dostaje sygnał, gdy pojawi się pasujące ogłoszenie.
+  const listeners = new Map(); // firmaId -> Set(res)
+  const notify = (firmaId, ev) => { for (const r of listeners.get(firmaId) || []) r.write(`data: ${JSON.stringify(ev)}\n\n`); };
 
   // Wyszukiwanie w zwykłym języku: dopasowanie rdzeni słów (pierwsze 5 liter) w nazwie, opisie, ofercie i branży.
   function szukaj(q) {
@@ -92,6 +149,8 @@ export function createApp(db) {
       luki: perB.filter((b) => b.otwarte > 0 && b.firmy === 0).map((b) => ({ ...b, wniosek: "brak dostawcy w sieci" })),
       dziennik: db.prepare("SELECT tekst, utworzono FROM dziennik ORDER BY id DESC LIMIT 12").all(),
       ostatnieRealizacje: zrealizowane(5),
+      kontakty: db.prepare("SELECT * FROM kontakty WHERE status='nowa' ORDER BY utworzono DESC, rowid DESC").all(),
+      lancuchy: db.prepare("SELECT COUNT(*) n FROM lancuchy").get().n,
     };
   }
 
@@ -158,6 +217,7 @@ export function createApp(db) {
       req1(b.nazwa, "nazwa"), b.opis || null, list(b.oferta), list(b.szukamy), JSON.stringify(branze), b.telefon || null, b.email || null,
       b.www || null, b.miejscowosc || null, b.adres || null, b.sms ? 1 : 0, Math.min(100, Math.max(5, Number(b.zasieg) || 30)),
       b.forma || null, b.regon || null, b.nip || null, f.id);
+    db.prepare("UPDATE firmy SET dostepnosc=?, kontaktPref=? WHERE id=?").run(JSON.stringify(Array.isArray(b.dostepnosc) ? b.dostepnosc : []), b.kontaktPref || null, f.id);
     log(`Zaktualizowano profil: ${b.nazwa}`);
     return firm(firmRow.get(f.id));
   });
@@ -171,7 +231,7 @@ export function createApp(db) {
   on("GET", "/api/firmy/:id/okazje", (q, p) => {
     const f = firm(firmRow.get(p.id)) || fail(404, "Nie ma takiej firmy");
     return db.prepare("SELECT * FROM potrzeby WHERE status='otwarta' AND firmaId<>? ORDER BY utworzono DESC").all(f.id)
-      .filter((n) => f.branze.includes(n.branza)).map(need)
+      .filter((n) => kat(n).some((k) => f.branze.includes(k))).map(need)
       .map((n) => ({ ...n, km: km(f, firmRow.get(n.firmaId)) })).filter((n) => n.km == null || n.km <= f.zasieg);
   });
   on("GET", "/api/firmy/:id/aktywnosc", (q, p) => ({
@@ -188,29 +248,42 @@ export function createApp(db) {
   on("GET", "/api/potrzeby", (q) => {
     const st = (q.status || "otwarta").split(",");
     let rows = db.prepare(`SELECT * FROM potrzeby WHERE status IN (${st.map(() => "?").join(",")}) ORDER BY utworzono DESC`).all(...st).map(need);
-    if (q.branza) rows = rows.filter((n) => n.branza === q.branza);
-    if (q.q) { const s = q.q.toLowerCase(); rows = rows.filter((n) => [n.tytul, n.opis].join(" ").toLowerCase().includes(s)); }
+    if (q.branza) rows = rows.filter((n) => n.kategorie.includes(q.branza));
+    if (q.q) { const s = q.q.toLowerCase(); rows = rows.filter((n) => [n.tytul, n.opis, n.ilosc].join(" ").toLowerCase().includes(s)); }
+    if (q.pilne) rows = rows.filter((n) => n.pilne);
+    if (q.typ === "lancuch") rows = rows.filter((n) => n.lancuchId); else if (q.typ === "pojedyncze") rows = rows.filter((n) => !n.lancuchId);
+    if (q.termin) { const lim = Date.now() + Number(q.termin) * 864e5; rows = rows.filter((n) => n.termin && new Date(n.termin) <= lim); }
+    if (q.zweryfikowani) rows = rows.filter((n) => n.firma?.zweryfikowana);
+    if (q.bez_odpowiedzi) rows = rows.filter((n) => n.odpowiedzi === 0);
+    if (q.km && q.od) { const o = firmRow.get(q.od); rows = rows.filter((n) => { const d = km(o, firmRow.get(n.firmaId)); return d == null || d <= Number(q.km); }); }
+    const sorts = { termin: (a, b) => (a.termin || "9999").localeCompare(b.termin || "9999"), odpowiedzi: (a, b) => a.odpowiedzi - b.odpowiedzi,
+      pilne: (a, b) => b.pilne - a.pilne || (a.termin || "9999").localeCompare(b.termin || "9999") };
+    if (sorts[q.sort]) rows.sort(sorts[q.sort]);
     return rows;
   });
   on("GET", "/api/potrzeby/:id", (q, p) => {
     const n = needOr404(p.id);
     return {
       ...need(n),
-      lista: db.prepare("SELECT * FROM odpowiedzi WHERE potrzebaId=? ORDER BY utworzono, rowid").all(p.id).map((o) => ({ ...o, firma: short(o.firmaId) })),
+      lista: db.prepare("SELECT * FROM odpowiedzi WHERE potrzebaId=? ORDER BY utworzono, rowid").all(p.id).map((o) => ({ ...o, firma: short(o.firmaId),
+        rozmowa: db.prepare("SELECT w.*, f.nazwa od FROM wiadomosci w JOIN firmy f ON f.id=w.firmaId WHERE odpowiedzId=? ORDER BY w.utworzono, w.rowid").all(o.id) })),
       dopasowani: n.status === "otwarta" ? dopasuj(n) : [],
       ocena: db.prepare("SELECT * FROM oceny WHERE potrzebaId=?").all(p.id),
     };
   });
   on("POST", "/api/potrzeby", (q, p, b, req) => {
     const f = me(req);
-    if (!branzeMap()[b.branza]) fail(400, "Wybierz branżę");
+    const B = branzeMap();
+    const K = [...new Set([...(Array.isArray(b.kategorie) ? b.kategorie : []), b.branza].filter((x) => B[x]))];
+    if (!K.length) fail(400, "Wybierz co najmniej jedną kategorię");
     const id = uid("n");
-    db.prepare("INSERT INTO potrzeby (id,firmaId,branza,tytul,opis,ilosc,budzet,termin) VALUES (?,?,?,?,?,?,?,?)").run(
-      id, f.id, b.branza, req1(b.tytul, "tytuł"), b.opis || null, b.ilosc || null, b.budzet || null, b.termin || null);
+    db.prepare("INSERT INTO potrzeby (id,firmaId,branza,kategorie,pilne,tytul,opis,ilosc,budzet,termin) VALUES (?,?,?,?,?,?,?,?,?,?)").run(
+      id, f.id, K[0], JSON.stringify(K), b.pilne ? 1 : 0, req1(b.tytul, "tytuł"), b.opis || null, b.ilosc || null, b.budzet || null, b.termin || null);
     const n = db.prepare("SELECT * FROM potrzeby WHERE id=?").get(id);
     const m = dopasuj(n);
     const sms = m.filter((x) => firmRow.get(x.id).sms).length;
     log(`${f.nazwa} szuka: ${b.tytul} → powiadomiono ${m.length} firm z branży (${sms} SMS)`);
+    m.forEach((x) => notify(x.id, { typ: "ogloszenie", id, tytul: n.tytul, od: f.nazwa, km: x.km, pilne: !!n.pilne }));
     return { ...need(n), powiadomiono: m.length, sms };
   });
   on("POST", "/api/potrzeby/:id/odpowiedzi", (q, p, b, req) => {
@@ -221,6 +294,7 @@ export function createApp(db) {
       ON CONFLICT(potrzebaId,firmaId) DO UPDATE SET wiadomosc=excluded.wiadomosc, cena=excluded.cena, termin=excluded.termin, status='wyslana'`)
       .run(uid("o"), n.id, f.id, req1(b.wiadomosc, "wiadomość"), b.cena || null, b.termin || null);
     log(`${f.nazwa} odpowiada na: ${n.tytul}`);
+    notify(n.firmaId, { typ: "oferta", id: n.id, tytul: n.tytul, od: f.nazwa, cena: b.cena || null });
     return { ok: true };
   });
   on("POST", "/api/odpowiedzi/:id/przyjmij", (q, p, b, req) => {
@@ -247,9 +321,10 @@ export function createApp(db) {
     if (n.status !== "zrealizowana") fail(409, "Ocenić można po realizacji");
     const dla = f.id === n.firmaId ? n.wykonawcaId : f.id === n.wykonawcaId ? n.firmaId : fail(403, "Ocenia tylko strona umowy");
     const g = Number(b.gwiazdki); if (!(g >= 1 && g <= 5)) fail(400, "Ocena 1–5");
-    db.prepare(`INSERT INTO oceny (id,potrzebaId,odId,dlaId,gwiazdki,komentarz) VALUES (?,?,?,?,?,?)
-      ON CONFLICT(potrzebaId,odId) DO UPDATE SET gwiazdki=excluded.gwiazdki, komentarz=excluded.komentarz`)
-      .run(uid("r"), n.id, f.id, dla, g, b.komentarz || null);
+    const wt = b.wTerminie == null || b.wTerminie === "" ? null : (b.wTerminie === true || b.wTerminie === "1" || b.wTerminie === 1 ? 1 : 0);
+    db.prepare(`INSERT INTO oceny (id,potrzebaId,odId,dlaId,gwiazdki,komentarz,wTerminie) VALUES (?,?,?,?,?,?,?)
+      ON CONFLICT(potrzebaId,odId) DO UPDATE SET gwiazdki=excluded.gwiazdki, komentarz=excluded.komentarz, wTerminie=excluded.wTerminie`)
+      .run(uid("r"), n.id, f.id, dla, g, b.komentarz || null, f.id === n.firmaId ? wt : null);
     log(`Ocena ${g}★ dla: ${firmRow.get(dla).nazwa}`);
     return { ok: true };
   });
@@ -260,8 +335,74 @@ export function createApp(db) {
     return { ok: true };
   });
 
+  // Rozmowa przy ofercie: autor ogłoszenia i oferent mogą sobie odpisywać (negocjacja ceny, terminu).
+  on("POST", "/api/odpowiedzi/:id/wiadomosci", (q, p, b, req) => {
+    const f = me(req);
+    const o = db.prepare("SELECT * FROM odpowiedzi WHERE id=?").get(p.id) || fail(404, "Nie ma takiej oferty");
+    const n = needOr404(o.potrzebaId);
+    if (![o.firmaId, n.firmaId].includes(f.id)) fail(403, "Rozmowa jest tylko między autorem ogłoszenia a oferentem");
+    db.prepare("INSERT INTO wiadomosci (id,odpowiedzId,firmaId,tekst) VALUES (?,?,?,?)").run(uid("w"), o.id, f.id, req1(b.tekst, "wiadomość"));
+    notify(f.id === o.firmaId ? n.firmaId : o.firmaId, { typ: "wiadomosc", id: n.id, tytul: n.tytul, od: f.nazwa, tekst: String(b.tekst).slice(0, 120) });
+    return { ok: true };
+  });
+  // Do ocenienia: zrealizowane zlecenia, w których firma jeszcze nie wystawiła oceny.
+  on("GET", "/api/firmy/:id/do-oceny", (q, p) => db.prepare(`SELECT * FROM potrzeby p WHERE status='zrealizowana' AND (firmaId=? OR wykonawcaId=?)
+      AND NOT EXISTS (SELECT 1 FROM oceny o WHERE o.potrzebaId=p.id AND o.odId=?)`).all(p.id, p.id, p.id).map(need));
+
+  // Łańcuch dostaw: jeden produkt, kilka etapów, każdy etap wymaga innej firmy.
+  const chain = (id) => {
+    const l = db.prepare("SELECT * FROM lancuchy WHERE id=?").get(id) || fail(404, "Nie ma takiego łańcucha");
+    const etapy = db.prepare("SELECT * FROM potrzeby WHERE lancuchId=? ORDER BY etap").all(id).map(need);
+    const owner = firmRow.get(l.firmaId);
+    const Z = zalozenia();
+    const km1 = etapy.map((e) => (e.wykonawcaId ? km(owner, firmRow.get(e.wykonawcaId)) : null));
+    const lokalnie = km1.filter((x) => x != null);
+    const kmLok = lokalnie.reduce((a, x) => a + x, 0);
+    const kmZew = lokalnie.length * Z.kmDostawcaZewnetrzny;
+    return { ...l, przyklad: !!l.przyklad, firma: short(l.firmaId), etapy: etapy.map((e, i) => ({ ...e, km: km1[i] })),
+      gotowe: etapy.filter((e) => e.status !== "otwarta").length,
+      transport: { kmLokalnie: Math.round(kmLok * 10) / 10, kmGdybyZewnetrzni: kmZew, zaoszczedzone: Math.round((kmZew - kmLok) * 10) / 10, etapow: lokalnie.length, zalozenie: Z.opis } };
+  };
+  const zalozenia = () => { try { return JSON.parse(readFileSync(join(ROOT, "data", "zalozenia.json"), "utf8")); } catch { return { kmDostawcaZewnetrzny: 50, opis: "" }; } };
+  on("GET", "/api/lancuchy", () => db.prepare("SELECT id FROM lancuchy ORDER BY utworzono DESC").all().map((l) => chain(l.id)));
+  on("GET", "/api/lancuchy/:id", (q, p) => chain(p.id));
+  on("POST", "/api/lancuchy", (q, p, b, req) => {
+    const f = me(req), B = branzeMap();
+    const etapy = (b.etapy || []).filter((e) => e && B[e.branza] && String(e.tytul || "").trim());
+    if (etapy.length < 2) fail(400, "Łańcuch to co najmniej 2 etapy (różne usługi lub firmy)");
+    const id = uid("l");
+    db.prepare("INSERT INTO lancuchy (id,firmaId,tytul,opis) VALUES (?,?,?,?)").run(id, f.id, req1(b.tytul, "nazwa produktu"), b.opis || null);
+    const ins = db.prepare("INSERT INTO potrzeby (id,firmaId,branza,kategorie,tytul,opis,ilosc,budzet,termin,lancuchId,etap,pilne) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)");
+    let pow = 0;
+    etapy.forEach((e, i) => {
+      const nid = uid("n");
+      ins.run(nid, f.id, e.branza, JSON.stringify([e.branza]), e.tytul.trim(), e.opis || null, e.ilosc || null, e.budzet || null, e.termin || b.termin || null, id, i + 1, b.pilne ? 1 : 0);
+      const m = dopasuj(db.prepare("SELECT * FROM potrzeby WHERE id=?").get(nid)); pow += m.length;
+      m.forEach((x) => notify(x.id, { typ: "ogloszenie", id: nid, tytul: e.tytul.trim(), od: f.nazwa, km: x.km, lancuch: b.tytul }));
+    });
+    log(`${f.nazwa} buduje łańcuch: ${b.tytul} (${etapy.length} etapy) → powiadomiono ${pow} firm`);
+    return { ...chain(id), powiadomiono: pow };
+  });
+
+  // Kontakt bez internetu i bez dzwonienia: prośba o oddzwonienie, SMS albo e-mail (osoby starsze, niesłyszące).
+  on("POST", "/api/kontakt", (q, p, b) => {
+    const sposob = ["telefon", "sms", "email", "spotkanie"].includes(b.sposob) ? b.sposob : fail(400, "Wybierz sposób kontaktu");
+    if (sposob !== "email" && !String(b.telefon || "").trim()) fail(400, "Podaj numer telefonu");
+    if (sposob === "email" && !String(b.email || "").trim()) fail(400, "Podaj adres e-mail");
+    const id = uid("k");
+    db.prepare("INSERT INTO kontakty (id,imie,telefon,email,sposob,sprawa) VALUES (?,?,?,?,?,?)").run(id, req1(b.imie, "imię"), b.telefon || null, b.email || null, sposob, b.sprawa || null);
+    log(`Prośba o kontakt (${sposob}): ${b.imie}`);
+    return { ok: true, id };
+  });
+  on("GET", "/api/kontakt", () => db.prepare("SELECT * FROM kontakty ORDER BY utworzono DESC, rowid DESC").all());
+  on("POST", "/api/kontakt/:id/zalatwione", (q, p) => { db.prepare("UPDATE kontakty SET status='załatwiona' WHERE id=?").run(p.id); return { ok: true }; });
+
   on("GET", "/api/szukaj", (q) => szukaj(q.q || ""));
   on("GET", "/api/panel", () => panel());
+  on("GET", "/api/dzialy", () => Object.entries(DZIALY).map(([id, d]) => ({ id, nazwa: d.nazwa, opis: d.opis })));
+  on("GET", "/api/firmy/:id/rekomendacje", (q, p) => rekomendacje(p.id, q.dzial || "sprzedaz"));
+  // Adresy, pod którymi serwer jest dostępny w sieci lokalnej (do kodu QR na prezentacji).
+  on("GET", "/api/adres", () => Object.values(networkInterfaces()).flat().filter((a) => a && a.family === "IPv4" && !a.internal).map((a) => a.address));
   on("POST", "/api/reset", () => seed(db));
 
   // ---------- obsługa żądań ----------
@@ -271,6 +412,16 @@ export function createApp(db) {
   return async function handle(req, res) {
     const url = new URL(req.url, "http://x");
     try {
+      if (url.pathname === "/api/zdarzenia") {
+        const id = url.searchParams.get("firma") || "";
+        res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache", connection: "keep-alive" });
+        res.write(": ok\n\n");
+        if (!listeners.has(id)) listeners.set(id, new Set());
+        listeners.get(id).add(res);
+        const ping = setInterval(() => res.write(": ping\n\n"), 25000);
+        req.on("close", () => { clearInterval(ping); listeners.get(id)?.delete(res); });
+        return;
+      }
       if (url.pathname.startsWith("/api/")) {
         let body = {};
         if (req.method === "POST") {
@@ -288,7 +439,7 @@ export function createApp(db) {
         fail(404, "Nie ma takiego adresu");
       }
       if (req.method === "OPTIONS") { res.writeHead(204, { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type,x-firma" }); return res.end(); }
-      const page = { "/": "index.html", "/app": "app.html", "/app/": "app.html" }[url.pathname];
+      const page = { "/": "index.html", "/app": "app.html", "/app/": "app.html", "/regulamin": "regulamin.html", "/prezentacja": "prezentacja.html" }[url.pathname];
       const path = normalize(join(PUB, page || decodeURIComponent(url.pathname)));
       if (!path.startsWith(PUB)) fail(403, "Brak dostępu");
       const data = await readFile(path).catch(() => readFile(join(PUB, "index.html")));

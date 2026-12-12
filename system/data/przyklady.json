@@ -26,7 +26,11 @@
       "lng": 22.228,
       "zweryfikowana": 1,
       "email": "kontakt@firma-x.example",
-      "sms": true
+      "sms": true,
+      "telefon": "81 000 00 10",
+      "dostepnosc": [
+        "tekst"
+      ]
     },
     {
       "id": "p-soft",
@@ -45,7 +49,9 @@
       "lng": 22.219,
       "zweryfikowana": 1,
       "sms": false,
-      "forma": "sp. z o.o."
+      "forma": "sp. z o.o.",
+      "telefon": "81 000 00 11",
+      "email": "kontakt@p-soft.example"
     },
     {
       "id": "p-cnc",
@@ -69,7 +75,9 @@
         "Szkolenia BHP"
       ],
       "sms": false,
-      "forma": "sp.j."
+      "forma": "sp.j.",
+      "telefon": "81 000 00 12",
+      "email": "kontakt@p-cnc.example"
     },
     {
       "id": "p-bud",
@@ -89,7 +97,12 @@
       "lng": 22.145,
       "zweryfikowana": 1,
       "sms": false,
-      "forma": "jdg"
+      "forma": "jdg",
+      "telefon": "81 000 00 13",
+      "email": "kontakt@p-bud.example",
+      "dostepnosc": [
+        "tekst"
+      ]
     },
     {
       "id": "p-trans",
@@ -112,7 +125,9 @@
         "Fotowoltaika"
       ],
       "sms": false,
-      "forma": "sp. z o.o."
+      "forma": "sp. z o.o.",
+      "telefon": "81 000 00 14",
+      "email": "kontakt@p-trans.example"
     },
     {
       "id": "p-hurt",
@@ -131,7 +146,9 @@
       "lng": 22.21,
       "zweryfikowana": 0,
       "sms": false,
-      "forma": "s.c."
+      "forma": "s.c.",
+      "telefon": "81 000 00 15",
+      "email": "kontakt@p-hurt.example"
     },
     {
       "id": "p-biuro",
@@ -150,7 +167,13 @@
       "lng": 22.222,
       "zweryfikowana": 1,
       "sms": false,
-      "forma": "jdg"
+      "forma": "jdg",
+      "telefon": "81 000 00 16",
+      "email": "kontakt@p-biuro.example",
+      "dostepnosc": [
+        "wozek",
+        "tekst"
+      ]
     },
     {
       "id": "p-serwis",
@@ -169,7 +192,9 @@
       "lng": 22.2,
       "zweryfikowana": 1,
       "sms": false,
-      "forma": "jdg"
+      "forma": "jdg",
+      "telefon": "81 000 00 17",
+      "email": "kontakt@p-serwis.example"
     },
     {
       "id": "p-piek",
@@ -192,7 +217,9 @@
         "Dowóz do sklepów"
       ],
       "sms": false,
-      "forma": "s.c."
+      "forma": "s.c.",
+      "telefon": "81 000 00 18",
+      "email": "kontakt@p-piek.example"
     },
     {
       "id": "p-sad",
@@ -216,7 +243,11 @@
         "Pracownicy sezonowi"
       ],
       "sms": true,
-      "forma": "gospodarstwo"
+      "forma": "gospodarstwo",
+      "telefon": "81 000 00 19",
+      "dostepnosc": [
+        "sms"
+      ]
     },
     {
       "id": "p-warzywa",
@@ -235,7 +266,12 @@
       "lng": 22.34,
       "zweryfikowana": 0,
       "sms": true,
-      "forma": "gospodarstwo"
+      "forma": "gospodarstwo",
+      "telefon": "81 000 00 20",
+      "dostepnosc": [
+        "sms",
+        "telefon"
+      ]
     },
     {
       "id": "p-rest",
@@ -257,7 +293,12 @@
         "Druk menu i materiałów"
       ],
       "sms": false,
-      "forma": "jdg"
+      "forma": "jdg",
+      "telefon": "81 000 00 21",
+      "email": "kontakt@p-rest.example",
+      "dostepnosc": [
+        "wozek"
+      ]
     },
     {
       "id": "p-bhp",
@@ -277,7 +318,9 @@
       "lng": 22.226,
       "zweryfikowana": 1,
       "sms": false,
-      "forma": "jdg"
+      "forma": "jdg",
+      "telefon": "81 000 00 22",
+      "email": "kontakt@p-bhp.example"
     },
     {
       "id": "p-druk",
@@ -296,7 +339,13 @@
       "lng": 22.24,
       "zweryfikowana": 0,
       "sms": false,
-      "forma": "sp.k."
+      "forma": "sp.k.",
+      "telefon": "81 000 00 23",
+      "email": "kontakt@p-druk.example",
+      "dostepnosc": [
+        "tekst",
+        "pjm"
+      ]
     },
     {
       "id": "p-stolarz",
@@ -315,7 +364,9 @@
       "lng": 22.32,
       "zweryfikowana": 1,
       "sms": false,
-      "forma": "jdg"
+      "forma": "jdg",
+      "telefon": "81 000 00 24",
+      "email": "kontakt@p-stolarz.example"
     },
     {
       "id": "p-kadry",
@@ -333,7 +384,9 @@
       "lng": 22.217,
       "zweryfikowana": 0,
       "sms": false,
-      "forma": "psa"
+      "forma": "psa",
+      "telefon": "81 000 00 25",
+      "email": "kontakt@p-kadry.example"
     },
     {
       "id": "p-przetw",
@@ -356,7 +409,9 @@
         "Owoce od lokalnych gospodarstw"
       ],
       "sms": false,
-      "forma": "sp. z o.o."
+      "forma": "sp. z o.o.",
+      "telefon": "81 000 00 26",
+      "email": "kontakt@p-przetw.example"
     }
   ],
   "potrzeby": [
@@ -368,7 +423,8 @@
       "opis": "Jednorazowy kurs, załadunek w Kraśniku rano.",
       "ilosc": "12 palet",
       "budzet": "do 900 zł",
-      "termin": "2027-01-10"
+      "termin": "2027-01-10",
+      "pilne": true
     },
     {
       "id": "n-flt",
@@ -419,7 +475,11 @@
       "opis": "Projekt i druk menu (100 szt.) oraz szyld nad wejściem.",
       "ilosc": "100 menu + 1 szyld",
       "budzet": "do 4 000 zł",
-      "termin": "2027-02-01"
+      "termin": "2027-02-01",
+      "kategorie": [
+        "marketing",
+        "gastronomia"
+      ]
     },
     {
       "id": "n-5",
@@ -429,7 +489,11 @@
       "opis": "Sklep z cennikiem dla stałych klientów i integracją z magazynem.",
       "ilosc": "1 wdrożenie",
       "budzet": "do 15 000 zł",
-      "termin": "2027-03-01"
+      "termin": "2027-03-01",
+      "kategorie": [
+        "it",
+        "marketing"
+      ]
     },
     {
       "id": "n-6",
@@ -479,7 +543,8 @@
       "opis": "Kartony 10 kg z nadrukiem, stała dostawa w sezonie.",
       "ilosc": "5 000 szt.",
       "budzet": "do negocjacji",
-      "termin": "2027-06-01"
+      "termin": "2027-06-01",
+      "pilne": true
     },
     {
       "id": "n-11",
@@ -541,7 +606,8 @@
       "wykonawcaId": "p-trans",
       "gwiazdki": 5,
       "komentarz": "Zawsze na czas, kontakt bez problemu.",
-      "dni": 90
+      "dni": 90,
+      "wTerminie": true
     },
     {
       "id": "d-2",
@@ -554,7 +620,8 @@
       "wykonawcaId": "p-piek",
       "gwiazdki": 5,
       "komentarz": "Świetne ciasta, goście pytali o piekarnię.",
-      "dni": 60
+      "dni": 60,
+      "wTerminie": true
     },
     {
       "id": "d-3",
@@ -567,7 +634,8 @@
       "wykonawcaId": "p-bhp",
       "gwiazdki": 4,
       "komentarz": "Rzetelnie, termin przesunięty o tydzień.",
-      "dni": 30
+      "dni": 30,
+      "wTerminie": false
     },
     {
       "id": "d-4",
@@ -580,7 +648,8 @@
       "wykonawcaId": "p-serwis",
       "gwiazdki": 5,
       "komentarz": "Naprawa w 2 dni zamiast czekania na serwis z Lublina.",
-      "dni": 20
+      "dni": 20,
+      "wTerminie": true
     },
     {
       "id": "d-5",
@@ -593,7 +662,8 @@
       "wykonawcaId": "p-hurt",
       "gwiazdki": 4,
       "komentarz": "Dobra cena, dostawa w dwóch częściach.",
-      "dni": 180
+      "dni": 180,
+      "wTerminie": true
     },
     {
       "id": "d-6",
@@ -606,7 +676,8 @@
       "wykonawcaId": "p-druk",
       "gwiazdki": 5,
       "komentarz": "Druk w 4 dni, kolory zgodne z projektem.",
-      "dni": 55
+      "dni": 55,
+      "wTerminie": true
     },
     {
       "id": "d-7",
@@ -619,7 +690,8 @@
       "wykonawcaId": "p-serwis",
       "gwiazdki": 4,
       "komentarz": "Dobra naprawa, części czekały 2 dni dłużej.",
-      "dni": 35
+      "dni": 35,
+      "wTerminie": false
     },
     {
       "id": "d-8",
@@ -632,7 +704,8 @@
       "wykonawcaId": "p-biuro",
       "gwiazdki": 5,
       "komentarz": "Wszystko na czas, pomogli też z wnioskiem o dotację.",
-      "dni": 130
+      "dni": 130,
+      "wTerminie": true
     },
     {
       "id": "d-9",
@@ -645,7 +718,8 @@
       "wykonawcaId": "p-soft",
       "gwiazdki": 5,
       "komentarz": "Szybko i bez zbędnych pytań. Polecam.",
-      "dni": 80
+      "dni": 80,
+      "wTerminie": true
     },
     {
       "id": "d-10",
@@ -658,7 +732,8 @@
       "wykonawcaId": "p-bud",
       "gwiazdki": 4,
       "komentarz": "Solidnie, ekipa raz się spóźniła o dzień.",
-      "dni": 200
+      "dni": 200,
+      "wTerminie": false
     },
     {
       "id": "d-11",
@@ -671,7 +746,8 @@
       "wykonawcaId": "p-trans",
       "gwiazdki": 5,
       "komentarz": "Meble dojechały bez ani jednej rysy.",
-      "dni": 45
+      "dni": 45,
+      "wTerminie": true
     },
     {
       "id": "d-12",
@@ -684,7 +760,8 @@
       "wykonawcaId": "p-warzywa",
       "gwiazdki": 5,
       "komentarz": "Świeże warzywa prosto z pola, goście to czują.",
-      "dni": 160
+      "dni": 160,
+      "wTerminie": true
     },
     {
       "id": "d-13",
@@ -697,7 +774,8 @@
       "wykonawcaId": "p-bhp",
       "gwiazdki": 5,
       "komentarz": "Konkretnie i z przykładami z naszej pracy.",
-      "dni": 95
+      "dni": 95,
+      "wTerminie": true
     },
     {
       "id": "d-14",
@@ -710,7 +788,8 @@
       "wykonawcaId": "p-kadry",
       "gwiazdki": 3,
       "komentarz": "Kandydat dobry, ale proces trwał dłużej niż obiecano.",
-      "dni": 70
+      "dni": 70,
+      "wTerminie": false
     },
     {
       "id": "d-15",
@@ -723,7 +802,8 @@
       "wykonawcaId": "p-stolarz",
       "gwiazdki": 5,
       "komentarz": "Mocne i dokładnie na wymiar.",
-      "dni": 110
+      "dni": 110,
+      "wTerminie": true
     },
     {
       "id": "d-16",
@@ -736,7 +816,8 @@
       "wykonawcaId": "p-druk",
       "gwiazdki": 4,
       "komentarz": "Ładny druk, dostawa dzień przed terminem.",
-      "dni": 100
+      "dni": 100,
+      "wTerminie": true
     },
     {
       "id": "d-17",
@@ -749,7 +830,8 @@
       "wykonawcaId": "p-cnc",
       "gwiazdki": 5,
       "komentarz": "Dokładnie według rysunku, gotowe w tydzień.",
-      "dni": 170
+      "dni": 170,
+      "wTerminie": true
     },
     {
       "id": "d-18",
@@ -762,7 +844,134 @@
       "wykonawcaId": "p-przetw",
       "gwiazdki": 5,
       "komentarz": "Odebrali wszystko w 24 godziny, nic się nie zmarnowało.",
-      "dni": 120
+      "dni": 120,
+      "wTerminie": true
+    }
+  ],
+  "lancuchy": [
+    {
+      "id": "l-1",
+      "firmaId": "firma-x",
+      "tytul": "Uchwyty stalowe z nadrukiem, dostarczone do klienta",
+      "opis": "Mój produkt wymaga trzech firm: cięcie i gięcie stali, nadruk logo i transport do odbiorcy.",
+      "etapy": [
+        {
+          "branza": "produkcja",
+          "tytul": "Cięcie laserowe i gięcie uchwytów",
+          "ilosc": "500 szt.",
+          "budzet": "do 6 000 zł",
+          "termin": "2027-01-20",
+          "wykonawcaId": "p-cnc"
+        },
+        {
+          "branza": "marketing",
+          "tytul": "Nadruk logo na uchwytach",
+          "ilosc": "500 szt.",
+          "budzet": "do 1 500 zł",
+          "termin": "2027-01-27",
+          "wykonawcaId": "p-druk"
+        },
+        {
+          "branza": "tsl",
+          "tytul": "Transport gotowych uchwytów do odbiorcy",
+          "ilosc": "2 palety",
+          "budzet": "do 700 zł",
+          "termin": "2027-01-29"
+        }
+      ]
+    },
+    {
+      "id": "l-2",
+      "firmaId": "p-przetw",
+      "tytul": "Dżem z lokalnych owoców w słoikach z etykietą",
+      "opis": "Przykład z rolnictwa: owoce od gospodarstwa, etykiety z drukarni, dowóz do sklepów.",
+      "etapy": [
+        {
+          "branza": "rolnictwo",
+          "tytul": "Owoce na dżem (porzeczka, malina)",
+          "ilosc": "3 t w sezonie",
+          "budzet": "ceny skupu",
+          "termin": "2027-07-15",
+          "wykonawcaId": "p-sad"
+        },
+        {
+          "branza": "marketing",
+          "tytul": "Etykiety na słoiki",
+          "ilosc": "10 000 szt.",
+          "budzet": "do 2 500 zł",
+          "termin": "2027-06-30"
+        },
+        {
+          "branza": "tsl",
+          "tytul": "Dowóz słoików do sklepów w powiecie",
+          "ilosc": "co tydzień",
+          "budzet": "do negocjacji",
+          "termin": "2027-08-01"
+        }
+      ]
+    },
+    {
+      "id": "l-3",
+      "firmaId": "p-rest",
+      "tytul": "Remont i otwarcie sali na wesela",
+      "opis": "Kilka firm naraz: elektryk, stolarz, druk zaproszeń i szkolenie BHP dla obsługi.",
+      "etapy": [
+        {
+          "branza": "budowlana",
+          "tytul": "Nowe oświetlenie i gniazda w sali",
+          "ilosc": "sala 150 m²",
+          "budzet": "do 12 000 zł",
+          "termin": "2027-03-01",
+          "wykonawcaId": "p-bud"
+        },
+        {
+          "branza": "drewno",
+          "tytul": "Bar i stoły z drewna na wymiar",
+          "ilosc": "bar + 12 stołów",
+          "budzet": "do 20 000 zł",
+          "termin": "2027-03-15"
+        },
+        {
+          "branza": "marketing",
+          "tytul": "Ulotki i plakaty na otwarcie",
+          "ilosc": "1 000 szt.",
+          "budzet": "do 800 zł",
+          "termin": "2027-03-20"
+        },
+        {
+          "branza": "bezpieczenstwo",
+          "tytul": "Szkolenie BHP dla nowej obsługi",
+          "ilosc": "6 osób",
+          "budzet": "do 1 000 zł",
+          "termin": "2027-03-25"
+        }
+      ]
+    }
+  ],
+  "wiadomosci": [
+    {
+      "potrzebaId": "n-x",
+      "firmaId": "firma-x",
+      "tekst": "Czy dacie radę wyjechać 9 stycznia przed 7:00? Klient przyjmuje towar do 9:00."
+    },
+    {
+      "potrzebaId": "n-x",
+      "firmaId": "p-trans",
+      "tekst": "Tak, załadunek o 6:30, w Lublinie będziemy ok. 8:00."
+    }
+  ],
+  "kontakty": [
+    {
+      "imie": "Pan Stanisław (przykład)",
+      "telefon": "600 000 001",
+      "sposob": "telefon",
+      "sprawa": "Gospodarstwo, chcę sprzedawać jabłka, ale nie mam internetu."
+    },
+    {
+      "imie": "Pani Anna (przykład)",
+      "email": "anna@example.com",
+      "sposob": "email",
+      "sprawa": "Jestem osobą niesłyszącą, proszę o kontakt e-mailem w sprawie rejestracji firmy."
     }
   ]
 }

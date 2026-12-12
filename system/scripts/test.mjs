@@ -70,7 +70,7 @@ try {
   const pub = (await call("/potrzeby", { branza: "rolnictwo", tytul: "Jabłka do szarlotki" }, "p-rest")).data;
   check("publikacja liczy powiadomienia SMS (gospodarstwa)", pub.sms >= 1);
   const page = async (u) => { const r = await fetch(base.replace("/api", "") + u); return { s: r.status, t: await r.text() }; };
-  check("strona główna pod /", (await page("/")).t.includes("Szukasz wykonawcy"));
+  check("strona główna pod /", (await page("/")).t.includes("Zlecenia zostają w powiecie"));
   check("aplikacja pod /app", (await page("/app")).t.includes('id="as"'));
   check("zrealizowane zlecenia z ocenami", (await call("/zrealizowane")).data.filter((n) => n.komentarz).length >= 18);
   const meta2 = (await call("/meta")).data;
@@ -80,6 +80,48 @@ try {
   const regon = (await call("/firmy/firma-x", { nazwa: "Firma X sp. z o.o.", branze: ["produkcja"], forma: "sp. z o.o.", regon: "000000000", adres: "ul. Przykładowa 1, 23-200 Kraśnik" }, "firma-x")).data;
   check("profil: forma, REGON, dokładny adres", regon.forma === "sp. z o.o." && regon.regon && regon.adres.includes("23-200"));
   check("lista firm z ostatnim komentarzem", (await call("/firmy")).data.some((f) => f.opinia?.komentarz));
+  // v2.3
+  const ch = (await call("/lancuchy", { tytul: "Tablice z nadrukiem", etapy: [{ branza: "produkcja", tytul: "Cięcie blachy" }, { branza: "marketing", tytul: "Nadruk" }, { branza: "tsl", tytul: "Dowóz" }] }, "firma-x")).data;
+  check("łańcuch: 3 etapy jako osobne ogłoszenia z dopasowaniem", ch.etapy.length === 3 && ch.etapy.every((e) => e.lancuchId === ch.id) && ch.powiadomiono > 0);
+  check("łańcuch: min. 2 etapy (400)", (await call("/lancuchy", { tytul: "X", etapy: [{ branza: "it", tytul: "A" }] }, "firma-x")).status === 400);
+  const l1 = (await call("/lancuchy/l-1")).data;
+  check("łańcuch: km do lokalnych wykonawców i porównanie", l1.transport.etapow >= 2 && l1.transport.kmGdybyZewnetrzni > l1.transport.kmLokalnie);
+  const multi = (await call("/potrzeby", { kategorie: ["it", "marketing"], tytul: "Strona i ulotki", pilne: true }, "p-rest")).data;
+  check("ogłoszenie w kilku kategoriach + pilne", multi.kategorie.length === 2 && multi.pilne);
+  check("filtr po drugiej kategorii", (await call("/potrzeby?branza=marketing")).data.some((n) => n.id === multi.id));
+  check("filtr: tylko pilne", (await call("/potrzeby?pilne=1")).data.every((n) => n.pilne));
+  check("filtr: etapy łańcuchów", (await call("/potrzeby?typ=lancuch")).data.every((n) => n.lancuchId));
+  const off = (await call(`/potrzeby/${multi.id}/odpowiedzi`, { wiadomosc: "Zrobię", cena: "1000 zł" }, "p-soft"));
+  const offId = (await call(`/potrzeby/${multi.id}`)).data.lista[0].id;
+  check("odpowiedź na ofertę (autor ogłoszenia)", (await call(`/odpowiedzi/${offId}/wiadomosci`, { tekst: "A taniej?" }, "p-rest")).status === 200);
+  check("rozmowa tylko dla stron (403)", (await call(`/odpowiedzi/${offId}/wiadomosci`, { tekst: "x" }, "p-bud")).status === 403);
+  check("rozmowa widoczna przy ofercie", (await call(`/potrzeby/${multi.id}`)).data.lista[0].rozmowa[0].tekst === "A taniej?");
+  check("prośba o kontakt telefoniczny (osoby starsze)", (await call("/kontakt", { imie: "Jan", sposob: "telefon", telefon: "600" })).status === 200);
+  check("kontakt e-mailem wymaga adresu (niesłyszący)", (await call("/kontakt", { imie: "Ala", sposob: "email" })).status === 400);
+  check("panel widzi prośby o kontakt", (await call("/panel")).data.kontakty.some((k) => k.imie === "Jan"));
+  check("terminowość na wizytówce", (await call("/firmy/p-serwis")).data.terminowosc?.n >= 1);
+  check("kontakt realnej firmy ze źródłem (LGD)", (await call("/firmy/lgd")).data.email === "biuro@lgdkrasnik.pl");
+  // v2.4: rekomendacje, powiadomienia, strony
+  const rs = (await call("/firmy/p-cnc/rekomendacje?dzial=sprzedaz")).data;
+  check("rekomendacje sprzedaży: ogłoszenia z uzasadnieniem", rs.wyniki.length > 0 && rs.wyniki.every((r) => r.typ === "ogloszenie" && r.powody.length && r.wynik <= 100));
+  const kup = (await call("/firmy")).data.find((f) => f.szukamy.length && f.id !== "firma-x").id;
+  const rz = (await call(`/firmy/${kup}/rekomendacje?dzial=zakupy`)).data;
+  check("rekomendacje zakupów wg „czego szukacie”", rz.wyniki.length > 0 && rz.wyniki.every((r) => r.typ === "firma"));
+  const rl = (await call("/firmy/firma-x/rekomendacje?dzial=logistyka")).data;
+  check("rekomendacje logistyki: tylko firmy TSL", rl.wyniki.length > 0 && rl.wyniki[0].powody.some((p) => p.includes("Transport")));
+  check("rekomendacje: posortowane malejąco", rs.wyniki.every((r, i, a) => !i || a[i - 1].wynik >= r.wynik));
+  check("nieznany dział → 400", (await call("/firmy/firma-x/rekomendacje?dzial=xyz")).status === 400);
+  // powiadomienie na żywo (SSE)
+  const evs = []; const ctrl = new AbortController();
+  const sse = await fetch(base + "/zdarzenia?firma=p-trans", { signal: ctrl.signal });
+  const rd = sse.body.getReader(); const pump = (async () => { try { for (;;) { const { value, done } = await rd.read(); if (done) break; evs.push(new TextDecoder().decode(value)); } } catch {} })();
+  await call("/potrzeby", { kategorie: ["tsl"], tytul: "Kurs na żywo" }, "firma-x");
+  await new Promise((r) => setTimeout(r, 200)); ctrl.abort(); await pump;
+  check("powiadomienie na żywo do pasującej firmy", evs.join("").includes("Kurs na żywo"));
+  const page2 = async (u) => (await fetch(base.replace("/api", "") + u)).text();
+  check("regulamin pod /regulamin", (await page2("/regulamin")).includes("RODO"));
+  check("prezentacja pod /prezentacja", (await page2("/prezentacja")).includes("Demo na żywo"));
+  check("strona główna bez emotek", !/[\u{1F300}-\u{1FAFF}]/u.test(await page2("/")));
   check("manifest PWA", (await page("/manifest.webmanifest")).t.includes("start_url"));
 } catch (e) { bad++; console.error(e); }
 srv.close();

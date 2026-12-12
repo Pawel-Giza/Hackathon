@@ -7,7 +7,7 @@ Wymaga Node.js 22.5 lub nowszego. Nie trzeba instalować żadnych pakietów.
 ```
 node server.js          # strona główna: http://localhost:8080, aplikacja: http://localhost:8080/app
                         # telefon w tej samej sieci: adres wypisze się w konsoli
-npm test                # test całego scenariusza: 40 sprawdzeń na osobnej bazie w pamięci
+npm test                # test całego scenariusza: 64 sprawdzenia na osobnej bazie w pamięci
 npm run seed            # wyczyść bazę i wczytaj dane z data/*.json
 node scripts/import-csv.mjs firmy.csv   # dodaj firmy z pliku CSV
 ```
@@ -23,7 +23,16 @@ node scripts/import-csv.mjs firmy.csv   # dodaj firmy z pliku CSV
 | **Weryfikacja** | nowa firma jest niezweryfikowana, a znaczek nadaje tylko operator (KCPiI) |
 | **Mój profil** | firma przejmuje i zatwierdza profil założony z danych publicznych; edytuje opis, ofertę, branże, „czego regularnie szukamy”, kontakt; włącza SMS; ustawia zasięg okazji (km); widzi kompletność profilu, okazje ze swoich branż, swoje ogłoszenia i odpowiedzi |
 | **Telefon** | dolny pasek zakładek, okna wysuwane od dołu, przyciski „Zadzwoń” i „E-mail” na wizytówce; aplikację można dodać do ekranu głównego (PWA) |
-| **Strona główna** (`/`) | problem z liczbami GUS, jak działa, czego oczekują firmy, dla kogo, koszt i etapy; liczniki na żywo z systemu |
+| **Strona główna** (`/`) | krótko: problem (liczby ze źródłami), 4 kroki, łańcuch, podgląd aplikacji, dostępność; liczniki na żywo |
+| **Rekomendacje** (Moja firma) | dopasowanie do firmy i działu (sprzedaż, zakupy, produkcja, logistyka, kadry, marketing, administracja); wynik 0–100 z rozpisaniem punktów |
+| **Powiadomienia na żywo** | `/api/zdarzenia` (SSE): nowe pasujące ogłoszenie, oferta, wiadomość; baner, wibracja, dźwięk na telefonie |
+| **Regulamin** (`/regulamin`) | wersja robocza: zasady konta, ocen, RODO |
+| **Prezentacja** (`/prezentacja`) | slajdy w przeglądarce: strzałki, N notatki, F pełny ekran; liczby na żywo z aplikacji; adres i QR na koniec |
+| **Łańcuchy** (`#/lancuchy`) | produkt wymagający kilku firm: etapy (np. cięcie → nadruk → transport), każdy etap to osobne ogłoszenie dla innej branży; km do lokalnych wykonawców vs dostawca spoza powiatu (założenie w `data/zalozenia.json`) |
+| **Oferty i rozmowa** | na każdą ofertę autor ogłoszenia może odpisać (cena, termin), widzą to tylko strony |
+| **Filtry** | kategoria (kilka naraz), termin, pilne, rodzaj (pojedyncze / łańcuchy), odległość, zweryfikowani, bez ofert, sortowanie |
+| **Opinie po usłudze** | po realizacji: gwiazdki, opinia, „w terminie?”; lista „Do ocenienia” w Mojej firmie; terminowość na wizytówce |
+| **Dostępność** | A / A+ / A++, wysoki kontrast, obsługa klawiaturą; „Wolę kontakt telefoniczny” (oddzwonienie, SMS, e-mail, spotkanie); na wizytówce osobno „preferowany kontakt” i „dostępność dla klientów” (PJM, wózki, prosty język) |
 | **Panel KCPiI** | liczba firm, potrzeb i współprac, podaż i popyt w każdej branży, **luki** (czego firmy szukają, a nikt w sieci nie oferuje), dziennik zdarzeń |
 
 Funkcje odpowiadają temu, czego oczekiwały firmy w rozmowach: wizytówka i prestiż, weryfikacja i pewność wykonania, ocena po usłudze, opinie innych przedsiębiorców, uzgadnianie terminów.
@@ -46,6 +55,8 @@ Firma X;tsl|handel;Transport do 24 t|Magazyn;Urzędów;;1234567890;;;;;scraping 
 `branza` to identyfikator albo nazwa z `data/branze.json` (kilka branż rozdzielasz `|`). Wiersze z nieznaną branżą są pomijane, a skrypt je wypisuje.
 
 ## Demo w 2 minuty
+**Dwa telefony (powiadomienie na żywo):** telefon 1 `http://<IP>:8080/app?jako=firma-x`, telefon 2 `http://<IP>:8080/app?jako=p-trans`. Na telefonie 1 dodaj ogłoszenie w kategorii „Transport i logistyka”, a telefon 2 od razu pokazuje baner. Adres IP podaje ostatni slajd `/prezentacja`.
+
 Adres `/app?jako=flt` otwiera aplikację od razu jako wybrana firma, np. FŁT: zakładka „Mój profil” pokazuje przejęcie profilu z danych publicznych.
 
 1. **Giełda potrzeb.** Na górze wybierz „Działasz jako: Restauracja Pod Ratuszem”, kliknij „+ Dodaj potrzebę”, wybierz branżę „Marketing, media i druk”. Aplikacja od razu pokazuje pasujących wykonawców.
