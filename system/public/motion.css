@@ -223,7 +223,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--brand-2); box-sh
 /* ---------- poprawki nagłówków ---------- */
 .lnav a.on { background: none; color: var(--brand-2); }
 html.mo .landing .top.over .lnav a.on { color: #9fd3ff; }
-body:not(.landing) .top { background: color-mix(in srgb, var(--card) 82%, transparent); -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px); }
+/* szkło tylko na komputerze: backdrop-filter przypina do paska dolną nawigację (fixed) na telefonie */
+@media (min-width: 761px) { body:not(.landing) .top { background: color-mix(in srgb, var(--card) 82%, transparent); -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px); } }
 @media (min-width: 761px) {
   .top .logo, #nav a { white-space: nowrap; }
   #nav a.on { background: none; color: var(--brand); }

@@ -539,7 +539,45 @@ async function vLancuch(id) {
       <div><b>${kmf(Math.max(0, t.zaoszczedzone))}</b>mniej w jedną stronę przy każdej dostawie</div>
     </div>
     <p class="small muted">${esc(t.zalozenie)} Odległości lokalne liczymy w linii prostej między adresami firm.</p>
+    <h2>Trasa towaru i czas jazdy</h2>
+    <div class="card route" id="trasa" aria-live="polite"><p class="muted">Liczę trasę po drogach…</p></div>
+    <form class="card routeform" id="trasaForm">
+      <h3>Czas dojazdu między dowolnymi adresami</h3>
+      <div class="row"><label>Skąd<input name="z" required autocomplete="street-address" placeholder="np. ul. Przemysłowa 21, Kraśnik"></label>
+        <label>Dokąd<input name="do" required autocomplete="street-address" placeholder="np. ul. Lubelska 10, Janów Lubelski"></label></div>
+      <div class="btnrow"><button class="btn">Policz czas jazdy</button></div>
+      <div id="trasaWynik" aria-live="polite"></div>
+    </form>
     ${mine ? "" : `<p>Twoja firma może wykonać któryś etap? Otwórz go i złóż ofertę.</p>`}`;
+  trasaLancucha(id);
+  $("#trasaForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target), out = $("#trasaWynik");
+    out.innerHTML = `<p class="muted">Szukam adresów na mapie…</p>`;
+    try {
+      const r = await api(`/trasa?z=${encodeURIComponent(fd.get("z"))}&do=${encodeURIComponent(fd.get("do"))}`);
+      out.innerHTML = `<div class="routeres"><div><b>${czas(r.min)}</b>jazdy</div><div><b>${kmf(r.km)}</b>po drogach</div></div>
+        <p class="small muted">Z: ${esc(r.z.nazwa)}${dokl(r.z)}<br>Do: ${esc(r.do.nazwa)}${dokl(r.do)}</p><p class="small muted">${esc(r.opis)}</p>`;
+    } catch (err) { out.innerHTML = `<p class="notice">${esc(err.message)}</p>`; }
+  };
+}
+const dokl = (p) => p.dokladnosc && p.dokladnosc !== "adres" ? ` <b>(nie ma numeru na mapie, liczę do: ${p.dokladnosc === "ulica" ? "ulicy" : "środka miejscowości"})</b>` : "";
+const czas = (min) => min == null ? "–" : min < 60 ? `${min} min` : `${Math.floor(min / 60)} godz.${min % 60 ? ` ${min % 60} min` : ""}`;
+async function trasaLancucha(id) {
+  let r;
+  try { r = await api(`/lancuchy/${id}/trasa`); } catch (e) { const el = $("#trasa"); if (el) el.innerHTML = `<p class="muted">Nie udało się policzyć trasy: ${esc(e.message)}</p>`; return; }
+  const el = $("#trasa");
+  if (!el) return; // użytkownik przeszedł już do innego widoku
+  if (r.punkty.length < 2) { el.innerHTML = `<p class="muted">Trasa pojawi się, gdy etapy dostaną wykonawców.</p>`; return; }
+  const form = $("#trasaForm");
+  if (form && !form.z.value) { form.z.value = r.punkty[0].adres || ""; form.do.value = r.punkty[r.punkty.length - 1].adres || ""; }
+  el.innerHTML = `
+    <div class="routeres"><div><b>${czas(r.razem.min)}</b>łącznie jazdy</div><div><b>${kmf(r.razem.km)}</b>po drogach</div><div><b>${r.punkty.length}</b>punkty na trasie</div></div>
+    <ol class="routeline">${r.punkty.map((p, i) => `
+      ${i ? `<li class="leg" style="--d:${i * 160}"><span>${r.odcinki[i - 1].km == null ? "brak adresu, nie da się policzyć" : `${czas(r.odcinki[i - 1].min)} · ${kmf(r.odcinki[i - 1].km)}${r.odcinki[i - 1].zrodlo === "szacunek" ? " (szacunek)" : ""}`}</span>${r.przewoznik ? `<em>wiezie: ${esc(r.przewoznik)}</em>` : ""}</li>` : ""}
+      <li class="stop" style="--d:${i * 160}"><b><a href="#/firma/${p.id}">${esc(p.nazwa)}</a></b><span class="small muted">${esc(p.rola)}${p.adres ? ` · ${esc(p.adres)}` : ""}</span></li>`).join("")}
+    </ol>
+    <p class="small muted">${esc(r.opis)}</p>`;
 }
 function formLancuch() {
   const row = (i) => `<div class="stepform" data-step>

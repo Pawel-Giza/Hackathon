@@ -8,6 +8,7 @@ import { networkInterfaces } from "node:os";
 import { pathToFileURL } from "node:url";
 import { open, ROOT } from "./db.js";
 import { seed } from "./scripts/seed.mjs";
+import { trasy, SZACUNEK } from "./trasy.js";
 
 const P = JSON.parse;
 const uid = (p) => p + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -370,6 +371,53 @@ export function createApp(db) {
   const zalozenia = () => { try { return JSON.parse(readFileSync(join(ROOT, "data", "zalozenia.json"), "utf8")); } catch { return { kmDostawcaZewnetrzny: 50, opis: "" }; } };
   on("GET", "/api/lancuchy", () => db.prepare("SELECT id FROM lancuchy ORDER BY utworzono DESC").all().map((l) => chain(l.id)));
   on("GET", "/api/lancuchy/:id", (q, p) => chain(p.id));
+
+  // Trasa towaru w łańcuchu i czas dojazdu po adresach (trasy.js: OpenStreetMap Nominatim + OSRM).
+  const T = trasy(ROOT);
+  const punkt = async (f) => {
+    if (!f) return null;
+    if (f.lat != null && f.lng != null) return { lat: f.lat, lng: f.lng };
+    const g = await T.geokoduj(f.adres || (f.miejscowosc && `${f.miejscowosc}, powiat kraśnicki`)).catch(() => null);
+    if (g) db.prepare("UPDATE firmy SET lat=?, lng=? WHERE id=?").run(g.lat, g.lng, f.id);
+    return g && { lat: g.lat, lng: g.lng };
+  };
+  const opisTrasy = (odc) => odc.some((o) => o.zrodlo === "szacunek")
+    ? `Bez połączenia z mapą część odcinków to szacunek: odległość w linii prostej ×${String(SZACUNEK.kretosc).replace(".", ",")}, średnio ${SZACUNEK.kmh} km/h.`
+    : "Czas jazdy samochodem osobowym po drogach według OpenStreetMap (OSRM), bez korków i postojów. Ciężarówka jedzie zwykle dłużej.";
+  on("GET", "/api/lancuchy/:id/trasa", async (q, p) => {
+    const l = chain(p.id), owner = firmRow.get(l.firmaId), przewoznicy = [], stops = [];
+    for (const e of l.etapy) {
+      if (!e.wykonawcaId) continue;
+      const f = firmRow.get(e.wykonawcaId);
+      // Przewoźnik wiezie towar między punktami, więc nie jest przystankiem na trasie.
+      if (e.kategorie.includes("tsl")) { przewoznicy.push(f.nazwa); continue; }
+      stops.push({ f, rola: `Etap ${e.etap}: ${e.tytul}` });
+    }
+    stops.push({ f: owner, rola: "Odbiór u zamawiającego" });
+    const punkty = [];
+    for (const s of stops) {
+      if (punkty.length && punkty[punkty.length - 1].id === s.f.id) { punkty[punkty.length - 1].rola += ` · ${s.rola}`; continue; }
+      punkty.push({ id: s.f.id, nazwa: s.f.nazwa, adres: s.f.adres || s.f.miejscowosc, rola: s.rola, ...((await punkt(s.f)) || {}) });
+    }
+    const odcinki = [];
+    for (let i = 1; i < punkty.length; i++) {
+      const a = punkty[i - 1], b = punkty[i];
+      odcinki.push(a.lat != null && b.lat != null ? await T.przejazd(a, b) : { km: null, min: null, zrodlo: "brak adresu" });
+    }
+    const ok = odcinki.filter((o) => o.km != null);
+    return { punkty, odcinki, przewoznik: przewoznicy.join(", ") || null,
+      razem: { km: Math.round(ok.reduce((s, o) => s + o.km, 0) * 10) / 10, min: ok.reduce((s, o) => s + o.min, 0) }, opis: opisTrasy(odcinki) };
+  });
+  on("GET", "/api/trasa", async (q) => {
+    const z = String(q.z || "").trim(), d = String(q.do || "").trim();
+    if (!z || !d) fail(400, "Podaj oba adresy: skąd i dokąd");
+    let a, b;
+    try { a = await T.geokoduj(z); b = await T.geokoduj(d); } catch { fail(503, "Brak połączenia z mapą OpenStreetMap. Sprawdź internet i spróbuj jeszcze raz."); }
+    if (!a) fail(404, `Nie znaleziono adresu: ${z}`);
+    if (!b) fail(404, `Nie znaleziono adresu: ${d}`);
+    const r = await T.przejazd(a, b);
+    return { z: a, do: b, ...r, opis: opisTrasy([r]) };
+  });
   on("POST", "/api/lancuchy", (q, p, b, req) => {
     const f = me(req), B = branzeMap();
     const etapy = (b.etapy || []).filter((e) => e && B[e.branza] && String(e.tytul || "").trim());
@@ -547,7 +595,7 @@ export function createApp(db) {
         for (const r of routes) {
           const m = r.m === req.method && url.pathname.match(r.re);
           if (m) {
-            const out = r.fn(Object.fromEntries(url.searchParams), m.groups || {}, body, req);
+            const out = await r.fn(Object.fromEntries(url.searchParams), m.groups || {}, body, req);
             res.writeHead(200, { "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "*" });
             return res.end(JSON.stringify(out));
           }
