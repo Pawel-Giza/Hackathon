@@ -1,0 +1,13 @@
+{
+  "name": "krasnik-razem",
+  "version": "2.0.0",
+  "description": "Sieć współpracy lokalnych firm powiatu kraśnickiego: giełda potrzeb, wizytówki, oceny, panel KCPiI",
+  "type": "module",
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node scripts/seed.mjs",
+    "import": "node scripts/import-csv.mjs",
+    "test": "node scripts/test.mjs"
+  }
+}

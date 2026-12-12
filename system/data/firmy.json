@@ -1,0 +1,197 @@
+[
+  {
+    "id": "dotmedia",
+    "nazwa": "Dotmedia Sp. z o.o.",
+    "typ": "firma",
+    "branze": [
+      "marketing"
+    ],
+    "opis": "Agencja reklamowa z Kraśnika (od 2023). Druk wielkoformatowy, materiały POS, fotografia.",
+    "oferta": [
+      "Druk wielkoformatowy",
+      "Materiały POS i oznakowanie",
+      "Kampanie reklamowe",
+      "Fotografia produktowa"
+    ],
+    "miejscowosc": "Kraśnik",
+    "adres": "ul. Przemysłowa 21, Kraśnik",
+    "lat": 50.9195,
+    "lng": 22.241,
+    "zweryfikowana": 0,
+    "realna": 1,
+    "zrodlo": "notatka 03/DotMedia (EMIS, ProvenExpert)",
+    "forma": "sp. z o.o."
+  },
+  {
+    "id": "nabor",
+    "nazwa": "PPW NABOR",
+    "typ": "firma",
+    "branze": [
+      "produkcja"
+    ],
+    "nip": "7151138616",
+    "opis": "Firma rodzinna, ponad 30 lat na rynku. Wyroby gumowe, gumowo-metalowe i metalowe dla motoryzacji, przemysłu spożywczego, lotnictwa i maszyn.",
+    "oferta": [
+      "Obróbka metali",
+      "Wyroby gumowe i gumowo-metalowe",
+      "Krótkie serie na zamówienie"
+    ],
+    "miejscowosc": "Kraśnik",
+    "adres": "ul. Fabryczna 6, Kraśnik",
+    "lat": 50.917,
+    "lng": 22.233,
+    "zweryfikowana": 0,
+    "realna": 1,
+    "zrodlo": "notatka 03/Nabor (aplikuj.pl, prospeo.io)",
+    "forma": "jdg"
+  },
+  {
+    "id": "flt",
+    "nazwa": "Fabryka Łożysk Tocznych – Kraśnik S.A. (FŁT)",
+    "typ": "firma",
+    "branze": [
+      "produkcja"
+    ],
+    "opis": "Najstarsza fabryka łożysk w Polsce (od 1948). W 2025 r. zapowiedziała przeniesienie produkcji wybranych komponentów do dostawców zewnętrznych.",
+    "oferta": [
+      "Łożyska toczne"
+    ],
+    "miejscowosc": "Kraśnik",
+    "adres": "ul. Fabryczna 6, 23-204 Kraśnik",
+    "lat": 50.916,
+    "lng": 22.236,
+    "zweryfikowana": 0,
+    "realna": 1,
+    "zrodlo": "notatka 03/FŁT-Kraśnik; KRS przez rejestr.io (https://rejestr.io/krs/0000051491); https://www.bankier.pl/wiadomosc/Polski-gigant-zwolni-ponad-310-osob-To-dramat-dla-miasta-8909317.html",
+    "forma": "sa",
+    "nip": "7150200738",
+    "regon": "430459300",
+    "krs": "0000051491"
+  },
+  {
+    "id": "mesko",
+    "nazwa": "Mesko SA – zakład w Kraśniku",
+    "typ": "firma",
+    "branze": [
+      "produkcja"
+    ],
+    "opis": "Zakład Polskiej Grupy Zbrojeniowej na terenach dawnego FŁT. Zwiększa zatrudnienie.",
+    "oferta": [
+      "Produkcja amunicji"
+    ],
+    "miejscowosc": "Kraśnik",
+    "adres": "zakład w Kraśniku; siedziba spółki: ul. Legionów 122, 26-111 Skarżysko-Kamienna",
+    "lat": 50.915,
+    "lng": 22.239,
+    "zweryfikowana": 0,
+    "realna": 1,
+    "zrodlo": "notatka 03/Mesko; siedziba wg https://polishdefenceindustry.gov.pl/en/company/mesko-sa-2/ (adresu zakładu w Kraśniku nie potwierdzono)",
+    "forma": "sa"
+  },
+  {
+    "id": "ekoland",
+    "nazwa": "Ekoland Polska",
+    "typ": "firma",
+    "branze": [
+      "odpady"
+    ],
+    "www": "https://www.ekolandpolska.com.pl",
+    "opis": "Prowadzi PSZOK w Kraśniku (ul. Obwodowa 7) i PSZOK dla Gminy Kraśnik.",
+    "oferta": [
+      "Odbiór odpadów",
+      "PSZOK",
+      "Gospodarka odpadami"
+    ],
+    "miejscowosc": "Kraśnik",
+    "adres": "PSZOK: ul. Obwodowa 7, Kraśnik",
+    "lat": 50.927,
+    "lng": 22.205,
+    "zweryfikowana": 0,
+    "realna": 1,
+    "zrodlo": "notatka 03/Ekoland"
+  },
+  {
+    "id": "farma-wiatrowa",
+    "nazwa": "Farma wiatrowa Kraśnik",
+    "typ": "firma",
+    "branze": [
+      "energia"
+    ],
+    "opis": "7 turbin, 24,15 MW, ok. 79 GWh energii rocznie, działa od 2024 r. Budowa „pod klucz”: OX2, inwestor: Equitix.",
+    "oferta": [
+      "Energia z OZE"
+    ],
+    "miejscowosc": "Kraśnik",
+    "lat": 50.95,
+    "lng": 22.15,
+    "zweryfikowana": 0,
+    "realna": 1,
+    "zrodlo": "notatka 03/Farma wiatrowa Kraśnik"
+  },
+  {
+    "id": "kcpii",
+    "nazwa": "Kraśnickie Centrum Przedsiębiorczości i Innowacji",
+    "typ": "instytucja",
+    "branze": [
+      "instytucje"
+    ],
+    "opis": "Operator sieci. Networking lokalnych firm, Dni lokalnej przedsiębiorczości, co-working dla młodych firm. Weryfikuje firmy i pomaga się zarejestrować.",
+    "oferta": [
+      "Weryfikacja firm",
+      "Spotkania i networking",
+      "Co-working",
+      "Pomoc w rejestracji"
+    ],
+    "miejscowosc": "Kraśnik",
+    "adres": "ul. Sikorskiego 22, Kraśnik",
+    "lat": 50.924,
+    "lng": 22.22,
+    "zweryfikowana": 1,
+    "realna": 1,
+    "zrodlo": "notatka 03/KCPiI (informator projektu)",
+    "forma": "instytucja"
+  },
+  {
+    "id": "kig",
+    "nazwa": "Kraśnicka Izba Gospodarcza",
+    "typ": "instytucja",
+    "branze": [
+      "instytucje"
+    ],
+    "www": "http://kigkrasnik.org.pl",
+    "opis": "Samorząd gospodarczy. Prowadził konkurs „Dobre, bo kraśnickie” dla lokalnych firm i produktów.",
+    "oferta": [
+      "Promocja lokalnych firm",
+      "Konkurs „Dobre, bo kraśnickie”"
+    ],
+    "miejscowosc": "Kraśnik",
+    "lat": 50.925,
+    "lng": 22.223,
+    "zweryfikowana": 0,
+    "realna": 1,
+    "zrodlo": "notatka 03/Kraśnicka Izba Gospodarcza",
+    "forma": "organizacja"
+  },
+  {
+    "id": "lgd",
+    "nazwa": "LGD Ziemi Kraśnickiej",
+    "typ": "instytucja",
+    "branze": [
+      "instytucje"
+    ],
+    "www": "https://lgdkrasnik.pl",
+    "opis": "Lokalna Grupa Działania. Granty na produkty lokalne i krótkie łańcuchy dostaw.",
+    "oferta": [
+      "Granty dla firm i rolników",
+      "Szkolenia z promocji"
+    ],
+    "miejscowosc": "Kraśnik",
+    "lat": 50.9235,
+    "lng": 22.2215,
+    "zweryfikowana": 0,
+    "realna": 1,
+    "zrodlo": "notatka 03/LGD Ziemi Kraśnickiej; adres biura: https://eu-cap-network.ec.europa.eu/networking/leader/lag-directory/poland/lokalna-grupa-dzialania-ziemi-krasnickiej_de",
+    "forma": "organizacja",
+    "adres": "ul. Lubelska 115, 23-200 Kraśnik"
+  }
+]

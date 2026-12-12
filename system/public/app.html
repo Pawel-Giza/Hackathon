@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kraśnik Razem – sieć współpracy lokalnych firm</title>
+  <meta name="theme-color" content="#1f4e79">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon.svg">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="logo" href="/" title="Strona główna">Kraśnik <b>Razem</b></a>
+    <nav id="nav">
+      <a href="#/" data-v="gielda"><i>📋</i><span>Giełda</span></a>
+      <a href="#/firmy" data-v="firmy"><i>🏢</i><span>Firmy</span></a>
+      <a href="#/zrealizowane" data-v="zrealizowane"><i>✅</i><span>Zrealizowane</span></a>
+      <a href="#/profil" data-v="profil"><i>🏠</i><span>Moja firma</span></a>
+      <a href="#/panel" data-v="panel"><i>📊</i><span>Panel KCPiI</span></a>
+    </nav>
+    <label class="as"><span>Konto firmy</span>
+      <select id="as"></select>
+    </label>
+  </header>
+  <div class="layout">
+    <aside id="side" class="side"></aside>
+    <main id="app"><p class="muted">Ładowanie…</p></main>
+  </div>
+  <footer class="appfoot" id="foot"></footer>
+  <div id="modal" class="modal" hidden><div class="sheet"><button class="x" data-close>×</button><div id="modalBody"></div></div></div>
+  <div id="toast" class="toast" hidden></div>
+  <script src="/app.js"></script>
+</body>
+</html>

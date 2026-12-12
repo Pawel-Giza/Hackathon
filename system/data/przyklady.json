@@ -1,0 +1,768 @@
+{
+  "_uwaga": "Firmy i ogłoszenia PRZYKŁADOWE do demonstracji. Każdy wpis ma w aplikacji etykietę „przykład”. Zamieniaj je na prawdziwe przez scripts/import-csv.mjs.",
+  "firmy": [
+    {
+      "id": "firma-x",
+      "nazwa": "Firma X sp. z o.o.",
+      "forma": "sp. z o.o.",
+      "branze": [
+        "produkcja",
+        "handel"
+      ],
+      "opis": "Konto demonstracyjne: tak wygląda profil Twojej firmy w sieci. Produkcja i sprzedaż drobnych elementów metalowych.",
+      "oferta": [
+        "Elementy metalowe na zamówienie",
+        "Sprzedaż hurtowa"
+      ],
+      "szukamy": [
+        "Transport palet",
+        "Druk etykiet",
+        "Serwis maszyn"
+      ],
+      "maszyny": [],
+      "miejscowosc": "Kraśnik",
+      "adres": "ul. Przykładowa 1, 23-200 Kraśnik",
+      "lat": 50.922,
+      "lng": 22.228,
+      "zweryfikowana": 1,
+      "email": "kontakt@firma-x.example",
+      "sms": true
+    },
+    {
+      "id": "p-soft",
+      "nazwa": "Kodlab (przykład)",
+      "branze": [
+        "it"
+      ],
+      "opis": "Strony, sklepy internetowe i proste systemy dla firm.",
+      "oferta": [
+        "Strony i sklepy www",
+        "Systemy magazynowe",
+        "Wsparcie IT"
+      ],
+      "miejscowosc": "Kraśnik",
+      "lat": 50.926,
+      "lng": 22.219,
+      "zweryfikowana": 1,
+      "sms": false,
+      "forma": "sp. z o.o."
+    },
+    {
+      "id": "p-cnc",
+      "nazwa": "Warsztat CNC Metal-Tech (przykład)",
+      "branze": [
+        "produkcja"
+      ],
+      "opis": "Toczenie i frezowanie CNC, krótkie serie, spawanie.",
+      "oferta": [
+        "Toczenie CNC",
+        "Frezowanie",
+        "Spawanie"
+      ],
+      "miejscowosc": "Kraśnik",
+      "lat": 50.915,
+      "lng": 22.25,
+      "zweryfikowana": 1,
+      "szukamy": [
+        "Operatorzy CNC",
+        "Stal i pręty",
+        "Szkolenia BHP"
+      ],
+      "sms": false,
+      "forma": "sp.j."
+    },
+    {
+      "id": "p-bud",
+      "nazwa": "Bud-Instal (przykład)",
+      "branze": [
+        "budowlana",
+        "energia"
+      ],
+      "opis": "Remonty hal, instalacje elektryczne i fotowoltaika.",
+      "oferta": [
+        "Remonty hal",
+        "Instalacje elektryczne",
+        "Fotowoltaika"
+      ],
+      "miejscowosc": "Urzędów",
+      "lat": 50.995,
+      "lng": 22.145,
+      "zweryfikowana": 1,
+      "sms": false,
+      "forma": "jdg"
+    },
+    {
+      "id": "p-trans",
+      "nazwa": "TransKraś (przykład)",
+      "branze": [
+        "tsl"
+      ],
+      "opis": "Transport krajowy do 24 t, chłodnia, magazyn.",
+      "oferta": [
+        "Transport do 24 t",
+        "Transport chłodniczy",
+        "Magazynowanie"
+      ],
+      "miejscowosc": "Kraśnik",
+      "lat": 50.93,
+      "lng": 22.23,
+      "zweryfikowana": 1,
+      "szukamy": [
+        "Serwis wózków i aut",
+        "Fotowoltaika"
+      ],
+      "sms": false,
+      "forma": "sp. z o.o."
+    },
+    {
+      "id": "p-hurt",
+      "nazwa": "Hurtownia Opak-Pol (przykład)",
+      "branze": [
+        "handel"
+      ],
+      "opis": "Opakowania kartonowe, folie, palety.",
+      "oferta": [
+        "Kartony",
+        "Palety",
+        "Folie"
+      ],
+      "miejscowosc": "Kraśnik",
+      "lat": 50.92,
+      "lng": 22.21,
+      "zweryfikowana": 0,
+      "sms": false,
+      "forma": "s.c."
+    },
+    {
+      "id": "p-biuro",
+      "nazwa": "Biuro Rachunkowe Bilans (przykład)",
+      "branze": [
+        "finanse"
+      ],
+      "opis": "Księgowość, kadry i płace, wnioski o dotacje.",
+      "oferta": [
+        "Księgowość",
+        "Kadry i płace",
+        "Wnioski o dotacje"
+      ],
+      "miejscowosc": "Kraśnik",
+      "lat": 50.926,
+      "lng": 22.222,
+      "zweryfikowana": 1,
+      "sms": false,
+      "forma": "jdg"
+    },
+    {
+      "id": "p-serwis",
+      "nazwa": "Agro-Serwis (przykład)",
+      "branze": [
+        "motoryzacja",
+        "rolnictwo"
+      ],
+      "opis": "Serwis maszyn rolniczych i wózków widłowych.",
+      "oferta": [
+        "Serwis maszyn rolniczych",
+        "Serwis wózków widłowych"
+      ],
+      "miejscowosc": "Kraśnik",
+      "lat": 50.94,
+      "lng": 22.2,
+      "zweryfikowana": 1,
+      "sms": false,
+      "forma": "jdg"
+    },
+    {
+      "id": "p-piek",
+      "nazwa": "Piekarnia Kłos (przykład)",
+      "branze": [
+        "spozywcza"
+      ],
+      "opis": "Pieczywo i ciasta, dostawy do sklepów i szkół.",
+      "oferta": [
+        "Pieczywo",
+        "Ciasta na zamówienie",
+        "Catering"
+      ],
+      "miejscowosc": "Kraśnik",
+      "lat": 50.928,
+      "lng": 22.218,
+      "zweryfikowana": 1,
+      "szukamy": [
+        "Mąka i owoce od lokalnych dostawców",
+        "Dowóz do sklepów"
+      ],
+      "sms": false,
+      "forma": "s.c."
+    },
+    {
+      "id": "p-sad",
+      "nazwa": "Gospodarstwo Sadownicze Zielony Sad (przykład)",
+      "typ": "gospodarstwo",
+      "branze": [
+        "rolnictwo"
+      ],
+      "opis": "Maliny, porzeczki, jabłka. 6 ha.",
+      "oferta": [
+        "Owoce miękkie",
+        "Jabłka"
+      ],
+      "miejscowosc": "Dzierzkowice",
+      "lat": 50.965,
+      "lng": 22.05,
+      "zweryfikowana": 1,
+      "szukamy": [
+        "Opakowania na owoce",
+        "Serwis maszyn",
+        "Pracownicy sezonowi"
+      ],
+      "sms": true,
+      "forma": "gospodarstwo"
+    },
+    {
+      "id": "p-warzywa",
+      "nazwa": "Gospodarstwo Warzywne Pod Lasem (przykład)",
+      "typ": "gospodarstwo",
+      "branze": [
+        "rolnictwo"
+      ],
+      "opis": "Warzywa gruntowe, ziemniaki.",
+      "oferta": [
+        "Warzywa",
+        "Ziemniaki"
+      ],
+      "miejscowosc": "Wilkołaz",
+      "lat": 51.017,
+      "lng": 22.34,
+      "zweryfikowana": 0,
+      "sms": true,
+      "forma": "gospodarstwo"
+    },
+    {
+      "id": "p-rest",
+      "nazwa": "Restauracja Pod Ratuszem (przykład)",
+      "branze": [
+        "gastronomia"
+      ],
+      "opis": "Kuchnia regionalna, imprezy firmowe.",
+      "oferta": [
+        "Catering firmowy",
+        "Sala na 80 osób"
+      ],
+      "miejscowosc": "Kraśnik",
+      "lat": 50.924,
+      "lng": 22.224,
+      "zweryfikowana": 1,
+      "szukamy": [
+        "Warzywa i owoce sezonowe",
+        "Druk menu i materiałów"
+      ],
+      "sms": false,
+      "forma": "jdg"
+    },
+    {
+      "id": "p-bhp",
+      "nazwa": "BHP-Kraśnik (przykład)",
+      "branze": [
+        "bezpieczenstwo",
+        "edukacja"
+      ],
+      "opis": "Szkolenia BHP i ppoż., ocena ryzyka zawodowego.",
+      "oferta": [
+        "Szkolenia BHP",
+        "Ocena ryzyka",
+        "Ochrona obiektów"
+      ],
+      "miejscowosc": "Kraśnik",
+      "lat": 50.921,
+      "lng": 22.226,
+      "zweryfikowana": 1,
+      "sms": false,
+      "forma": "jdg"
+    },
+    {
+      "id": "p-druk",
+      "nazwa": "Drukarnia Etykieta (przykład)",
+      "branze": [
+        "marketing"
+      ],
+      "opis": "Etykiety, ulotki, opakowania z nadrukiem.",
+      "oferta": [
+        "Etykiety",
+        "Ulotki",
+        "Opakowania z nadrukiem"
+      ],
+      "miejscowosc": "Kraśnik",
+      "lat": 50.918,
+      "lng": 22.24,
+      "zweryfikowana": 0,
+      "sms": false,
+      "forma": "sp.k."
+    },
+    {
+      "id": "p-stolarz",
+      "nazwa": "Stolarnia Dąb (przykład)",
+      "branze": [
+        "drewno"
+      ],
+      "opis": "Meble na wymiar, palety drewniane, zabudowy.",
+      "oferta": [
+        "Meble na wymiar",
+        "Palety",
+        "Zabudowy biur"
+      ],
+      "miejscowosc": "Szastarka",
+      "lat": 50.875,
+      "lng": 22.32,
+      "zweryfikowana": 1,
+      "sms": false,
+      "forma": "jdg"
+    },
+    {
+      "id": "p-kadry",
+      "nazwa": "Praca-Lokalnie (przykład)",
+      "branze": [
+        "kadry"
+      ],
+      "opis": "Rekrutacja fachowców z regionu, praca sezonowa.",
+      "oferta": [
+        "Rekrutacja",
+        "Pracownicy sezonowi"
+      ],
+      "miejscowosc": "Kraśnik",
+      "lat": 50.927,
+      "lng": 22.217,
+      "zweryfikowana": 0,
+      "sms": false,
+      "forma": "psa"
+    },
+    {
+      "id": "p-przetw",
+      "nazwa": "Przetwórnia Owoców Lubelskie Smaki (przykład)",
+      "branze": [
+        "spozywcza"
+      ],
+      "opis": "Mrożenie i przetwórstwo owoców.",
+      "oferta": [
+        "Mrożonki owocowe",
+        "Przeciery"
+      ],
+      "miejscowosc": "Kraśnik",
+      "lat": 50.912,
+      "lng": 22.255,
+      "zweryfikowana": 1,
+      "szukamy": [
+        "Transport chłodniczy",
+        "Kartony z nadrukiem",
+        "Owoce od lokalnych gospodarstw"
+      ],
+      "sms": false,
+      "forma": "sp. z o.o."
+    }
+  ],
+  "potrzeby": [
+    {
+      "id": "n-x",
+      "firmaId": "firma-x",
+      "branza": "tsl",
+      "tytul": "Transport 12 palet do Lublina",
+      "opis": "Jednorazowy kurs, załadunek w Kraśniku rano.",
+      "ilosc": "12 palet",
+      "budzet": "do 900 zł",
+      "termin": "2027-01-10"
+    },
+    {
+      "id": "n-flt",
+      "firmaId": "flt",
+      "branza": "produkcja",
+      "tytul": "Dostawcy komponentów metalowych (kooperacja)",
+      "opis": "Przykład oparty na publicznej informacji: FŁT zapowiedział przeniesienie produkcji wybranych komponentów do dostawców zewnętrznych. Szukamy lokalnych zakładów obróbki.",
+      "ilosc": "seria pilotażowa",
+      "budzet": "do negocjacji",
+      "termin": "2027-03-31",
+      "zrodlo": "https://www.bankier.pl/wiadomosc/Polski-gigant-zwolni-ponad-310-osob-To-dramat-dla-miasta-8909317.html"
+    },
+    {
+      "id": "n-1",
+      "firmaId": "p-przetw",
+      "branza": "tsl",
+      "tytul": "Transport chłodniczy w sezonie",
+      "opis": "2 kursy dziennie Kraśnik–Lublin w lipcu i sierpniu.",
+      "ilosc": "ok. 40 kursów",
+      "budzet": "do negocjacji",
+      "termin": "2027-06-30"
+    },
+    {
+      "id": "n-2",
+      "firmaId": "p-piek",
+      "branza": "rolnictwo",
+      "tytul": "Owoce do wypieków od lokalnego gospodarstwa",
+      "opis": "Maliny i jabłka, regularne dostawy raz w tygodniu.",
+      "ilosc": "50 kg tygodniowo",
+      "budzet": "ceny rynkowe",
+      "termin": "2027-05-15"
+    },
+    {
+      "id": "n-3",
+      "firmaId": "p-cnc",
+      "branza": "kadry",
+      "tytul": "Operator CNC na 3 miesiące",
+      "opis": "Doświadczenie z tokarką CNC. Może być osoba po zwolnieniach z przemysłu.",
+      "ilosc": "1 osoba",
+      "budzet": "wg stawek rynkowych",
+      "termin": "2027-01-15"
+    },
+    {
+      "id": "n-4",
+      "firmaId": "p-rest",
+      "branza": "marketing",
+      "tytul": "Nowe menu i szyld",
+      "opis": "Projekt i druk menu (100 szt.) oraz szyld nad wejściem.",
+      "ilosc": "100 menu + 1 szyld",
+      "budzet": "do 4 000 zł",
+      "termin": "2027-02-01"
+    },
+    {
+      "id": "n-5",
+      "firmaId": "p-hurt",
+      "branza": "it",
+      "tytul": "Sklep internetowy B2B",
+      "opis": "Sklep z cennikiem dla stałych klientów i integracją z magazynem.",
+      "ilosc": "1 wdrożenie",
+      "budzet": "do 15 000 zł",
+      "termin": "2027-03-01"
+    },
+    {
+      "id": "n-6",
+      "firmaId": "p-sad",
+      "branza": "motoryzacja",
+      "tytul": "Przegląd kombajnu przed sezonem",
+      "opis": "Kombajn do owoców miękkich, przegląd i wymiana pasów.",
+      "ilosc": "1 maszyna",
+      "budzet": "do 3 000 zł",
+      "termin": "2027-05-01"
+    },
+    {
+      "id": "n-7",
+      "firmaId": "p-stolarz",
+      "branza": "bezpieczenstwo",
+      "tytul": "Szkolenie BHP dla 8 pracowników",
+      "opis": "Szkolenie okresowe, najlepiej u nas w zakładzie.",
+      "ilosc": "8 osób",
+      "budzet": "do 1 500 zł",
+      "termin": "2027-01-31"
+    },
+    {
+      "id": "n-8",
+      "firmaId": "p-trans",
+      "branza": "energia",
+      "tytul": "Fotowoltaika na dachu magazynu",
+      "opis": "Dach ok. 600 m², chcemy obniżyć rachunki za chłodnię.",
+      "ilosc": "ok. 50 kWp",
+      "budzet": "do wyceny",
+      "termin": "2027-04-30"
+    },
+    {
+      "id": "n-9",
+      "firmaId": "p-biuro",
+      "branza": "drewno",
+      "tytul": "Zabudowa biura na wymiar",
+      "opis": "Szafy na dokumenty i 3 stanowiska pracy.",
+      "ilosc": "1 biuro",
+      "budzet": "do 12 000 zł",
+      "termin": "2027-02-28"
+    },
+    {
+      "id": "n-10",
+      "firmaId": "p-przetw",
+      "branza": "handel",
+      "tytul": "Kartony na mrożonki",
+      "opis": "Kartony 10 kg z nadrukiem, stała dostawa w sezonie.",
+      "ilosc": "5 000 szt.",
+      "budzet": "do negocjacji",
+      "termin": "2027-06-01"
+    },
+    {
+      "id": "n-11",
+      "firmaId": "p-soft",
+      "branza": "zdrowie",
+      "tytul": "Pakiet medycyny pracy",
+      "opis": "Badania okresowe dla 6 pracowników.",
+      "ilosc": "6 osób",
+      "budzet": "do 1 200 zł",
+      "termin": "2027-01-20"
+    }
+  ],
+  "odpowiedzi": [
+    {
+      "potrzebaId": "n-1",
+      "firmaId": "p-trans",
+      "wiadomosc": "Mamy 2 chłodnie, możemy jeździć codziennie od 1 lipca.",
+      "cena": "650 zł / kurs",
+      "termin": "2027-07-01"
+    },
+    {
+      "potrzebaId": "n-2",
+      "firmaId": "p-sad",
+      "wiadomosc": "Dostarczymy maliny i jabłka w czwartki.",
+      "cena": "ceny skupu + 5%",
+      "termin": "2027-06-10"
+    },
+    {
+      "potrzebaId": "n-4",
+      "firmaId": "p-druk",
+      "wiadomosc": "Projekt i druk menu w 5 dni roboczych.",
+      "cena": "1 800 zł",
+      "termin": "2027-01-20"
+    },
+    {
+      "potrzebaId": "n-5",
+      "firmaId": "p-soft",
+      "wiadomosc": "Zrobiliśmy podobny sklep dla hurtowni w Lublinie. Termin 6 tygodni.",
+      "cena": "13 500 zł",
+      "termin": "2027-02-15"
+    },
+    {
+      "potrzebaId": "n-x",
+      "firmaId": "p-trans",
+      "wiadomosc": "Możemy jechać 9 stycznia rano, auto z windą.",
+      "cena": "750 zł",
+      "termin": "2027-01-09"
+    }
+  ],
+  "zrealizowane": [
+    {
+      "id": "d-1",
+      "firmaId": "p-piek",
+      "branza": "tsl",
+      "tytul": "Dowóz pieczywa do 4 szkół",
+      "ilosc": "wrzesień–grudzień",
+      "budzet": "do 6 000 zł",
+      "termin": "2026-09-01",
+      "wykonawcaId": "p-trans",
+      "gwiazdki": 5,
+      "komentarz": "Zawsze na czas, kontakt bez problemu.",
+      "dni": 90
+    },
+    {
+      "id": "d-2",
+      "firmaId": "p-rest",
+      "branza": "spozywcza",
+      "tytul": "Ciasta na imprezy firmowe",
+      "ilosc": "12 imprez",
+      "budzet": "ok. 4 000 zł",
+      "termin": "2026-10-01",
+      "wykonawcaId": "p-piek",
+      "gwiazdki": 5,
+      "komentarz": "Świetne ciasta, goście pytali o piekarnię.",
+      "dni": 60
+    },
+    {
+      "id": "d-3",
+      "firmaId": "p-cnc",
+      "branza": "bezpieczenstwo",
+      "tytul": "Szkolenie BHP i ocena ryzyka",
+      "ilosc": "10 osób",
+      "budzet": "1 900 zł",
+      "termin": "2026-11-15",
+      "wykonawcaId": "p-bhp",
+      "gwiazdki": 4,
+      "komentarz": "Rzetelnie, termin przesunięty o tydzień.",
+      "dni": 30
+    },
+    {
+      "id": "d-4",
+      "firmaId": "p-trans",
+      "branza": "motoryzacja",
+      "tytul": "Naprawa wózka widłowego",
+      "ilosc": "1 wózek",
+      "budzet": "2 200 zł",
+      "termin": "2026-11-20",
+      "wykonawcaId": "p-serwis",
+      "gwiazdki": 5,
+      "komentarz": "Naprawa w 2 dni zamiast czekania na serwis z Lublina.",
+      "dni": 20
+    },
+    {
+      "id": "d-5",
+      "firmaId": "p-sad",
+      "branza": "handel",
+      "tytul": "Łubianki i skrzynki na sezon",
+      "ilosc": "3 000 szt.",
+      "budzet": "ok. 5 000 zł",
+      "termin": "2026-06-01",
+      "wykonawcaId": "p-hurt",
+      "gwiazdki": 4,
+      "komentarz": "Dobra cena, dostawa w dwóch częściach.",
+      "dni": 180
+    },
+    {
+      "id": "d-6",
+      "firmaId": "firma-x",
+      "branza": "marketing",
+      "tytul": "Etykiety na opakowania",
+      "ilosc": "5 000 szt.",
+      "budzet": "1 400 zł",
+      "termin": "2026-10-15",
+      "wykonawcaId": "p-druk",
+      "gwiazdki": 5,
+      "komentarz": "Druk w 4 dni, kolory zgodne z projektem.",
+      "dni": 55
+    },
+    {
+      "id": "d-7",
+      "firmaId": "firma-x",
+      "branza": "motoryzacja",
+      "tytul": "Naprawa prasy hydraulicznej",
+      "ilosc": "1 maszyna",
+      "budzet": "2 800 zł",
+      "termin": "2026-11-05",
+      "wykonawcaId": "p-serwis",
+      "gwiazdki": 4,
+      "komentarz": "Dobra naprawa, części czekały 2 dni dłużej.",
+      "dni": 35
+    },
+    {
+      "id": "d-8",
+      "firmaId": "p-hurt",
+      "branza": "finanse",
+      "tytul": "Księgowość i kadry od stycznia",
+      "ilosc": "pełna obsługa",
+      "budzet": "900 zł / mies.",
+      "termin": "2026-08-01",
+      "wykonawcaId": "p-biuro",
+      "gwiazdki": 5,
+      "komentarz": "Wszystko na czas, pomogli też z wnioskiem o dotację.",
+      "dni": 130
+    },
+    {
+      "id": "d-9",
+      "firmaId": "p-biuro",
+      "branza": "it",
+      "tytul": "Nowa strona www biura",
+      "ilosc": "1 strona",
+      "budzet": "3 500 zł",
+      "termin": "2026-09-20",
+      "wykonawcaId": "p-soft",
+      "gwiazdki": 5,
+      "komentarz": "Szybko i bez zbędnych pytań. Polecam.",
+      "dni": 80
+    },
+    {
+      "id": "d-10",
+      "firmaId": "p-przetw",
+      "branza": "budowlana",
+      "tytul": "Instalacja elektryczna w chłodni",
+      "ilosc": "hala 400 m²",
+      "budzet": "18 000 zł",
+      "termin": "2026-05-15",
+      "wykonawcaId": "p-bud",
+      "gwiazdki": 4,
+      "komentarz": "Solidnie, ekipa raz się spóźniła o dzień.",
+      "dni": 200
+    },
+    {
+      "id": "d-11",
+      "firmaId": "p-stolarz",
+      "branza": "tsl",
+      "tytul": "Dowóz mebli do klientów",
+      "ilosc": "6 kursów",
+      "budzet": "2 400 zł",
+      "termin": "2026-10-30",
+      "wykonawcaId": "p-trans",
+      "gwiazdki": 5,
+      "komentarz": "Meble dojechały bez ani jednej rysy.",
+      "dni": 45
+    },
+    {
+      "id": "d-12",
+      "firmaId": "p-rest",
+      "branza": "rolnictwo",
+      "tytul": "Warzywa sezonowe do kuchni",
+      "ilosc": "co tydzień, 3 miesiące",
+      "budzet": "ok. 4 500 zł",
+      "termin": "2026-07-01",
+      "wykonawcaId": "p-warzywa",
+      "gwiazdki": 5,
+      "komentarz": "Świeże warzywa prosto z pola, goście to czują.",
+      "dni": 160
+    },
+    {
+      "id": "d-13",
+      "firmaId": "p-trans",
+      "branza": "bezpieczenstwo",
+      "tytul": "Szkolenie BHP kierowców",
+      "ilosc": "7 osób",
+      "budzet": "1 200 zł",
+      "termin": "2026-09-10",
+      "wykonawcaId": "p-bhp",
+      "gwiazdki": 5,
+      "komentarz": "Konkretnie i z przykładami z naszej pracy.",
+      "dni": 95
+    },
+    {
+      "id": "d-14",
+      "firmaId": "p-soft",
+      "branza": "kadry",
+      "tytul": "Rekrutacja programisty juniora",
+      "ilosc": "1 osoba",
+      "budzet": "wg umowy",
+      "termin": "2026-10-01",
+      "wykonawcaId": "p-kadry",
+      "gwiazdki": 3,
+      "komentarz": "Kandydat dobry, ale proces trwał dłużej niż obiecano.",
+      "dni": 70
+    },
+    {
+      "id": "d-15",
+      "firmaId": "p-cnc",
+      "branza": "drewno",
+      "tytul": "Regały warsztatowe na wymiar",
+      "ilosc": "8 regałów",
+      "budzet": "5 200 zł",
+      "termin": "2026-08-20",
+      "wykonawcaId": "p-stolarz",
+      "gwiazdki": 5,
+      "komentarz": "Mocne i dokładnie na wymiar.",
+      "dni": 110
+    },
+    {
+      "id": "d-16",
+      "firmaId": "p-piek",
+      "branza": "marketing",
+      "tytul": "Ulotki na otwarcie punktu",
+      "ilosc": "2 000 szt.",
+      "budzet": "600 zł",
+      "termin": "2026-09-01",
+      "wykonawcaId": "p-druk",
+      "gwiazdki": 4,
+      "komentarz": "Ładny druk, dostawa dzień przed terminem.",
+      "dni": 100
+    },
+    {
+      "id": "d-17",
+      "firmaId": "p-bud",
+      "branza": "produkcja",
+      "tytul": "Wsporniki stalowe do konstrukcji PV",
+      "ilosc": "120 szt.",
+      "budzet": "3 900 zł",
+      "termin": "2026-06-15",
+      "wykonawcaId": "p-cnc",
+      "gwiazdki": 5,
+      "komentarz": "Dokładnie według rysunku, gotowe w tydzień.",
+      "dni": 170
+    },
+    {
+      "id": "d-18",
+      "firmaId": "p-sad",
+      "branza": "spozywcza",
+      "tytul": "Odbiór owoców drugiego gatunku na przeciery",
+      "ilosc": "2 t",
+      "budzet": "wg cennika",
+      "termin": "2026-08-10",
+      "wykonawcaId": "p-przetw",
+      "gwiazdki": 5,
+      "komentarz": "Odebrali wszystko w 24 godziny, nic się nie zmarnowało.",
+      "dni": 120
+    }
+  ]
+}

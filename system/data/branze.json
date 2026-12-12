@@ -1,0 +1,22 @@
+[
+  { "id": "it", "nazwa": "IT i oprogramowanie", "ikona": "💻", "pkd": ["62", "63"] },
+  { "id": "produkcja", "nazwa": "Produkcja i obróbka", "ikona": "⚙️", "pkd": ["22", "24", "25", "28", "29", "30"] },
+  { "id": "budowlana", "nazwa": "Budownictwo i instalacje", "ikona": "🏗️", "pkd": ["41", "42", "43", "71"] },
+  { "id": "tsl", "nazwa": "Transport i logistyka", "ikona": "🚚", "pkd": ["49", "52", "53"] },
+  { "id": "handel", "nazwa": "Handel i hurt", "ikona": "🛒", "pkd": ["45", "46", "47"] },
+  { "id": "finanse", "nazwa": "Księgowość i prawo", "ikona": "📊", "pkd": ["64", "66", "69"] },
+  { "id": "marketing", "nazwa": "Marketing, media i druk", "ikona": "🖨️", "pkd": ["18", "73", "74"] },
+  { "id": "energia", "nazwa": "Energia i elektryka", "ikona": "⚡", "pkd": ["35", "43.21"] },
+  { "id": "motoryzacja", "nazwa": "Motoryzacja i serwis maszyn", "ikona": "🔧", "pkd": ["33", "45.2"] },
+  { "id": "spozywcza", "nazwa": "Spożywcza i przetwórstwo", "ikona": "🥖", "pkd": ["10", "11"] },
+  { "id": "rolnictwo", "nazwa": "Rolnictwo i sadownictwo", "ikona": "🌾", "pkd": ["01", "02"] },
+  { "id": "gastronomia", "nazwa": "Gastronomia i turystyka", "ikona": "🍽️", "pkd": ["55", "56", "79"] },
+  { "id": "odpady", "nazwa": "Odpady i usługi komunalne", "ikona": "♻️", "pkd": ["38", "39", "81"] },
+  { "id": "bezpieczenstwo", "nazwa": "Ochrona i BHP", "ikona": "🛡️", "pkd": ["80"] },
+  { "id": "edukacja", "nazwa": "Szkolenia i edukacja", "ikona": "🎓", "pkd": ["85"] },
+  { "id": "kadry", "nazwa": "Kadry i praca tymczasowa", "ikona": "👷", "pkd": ["78"] },
+  { "id": "drewno", "nazwa": "Drzewna i meblarska", "ikona": "🪵", "pkd": ["16", "31"] },
+  { "id": "zdrowie", "nazwa": "Zdrowie i opieka", "ikona": "🩺", "pkd": ["86", "87", "88"] },
+  { "id": "rzemioslo", "nazwa": "Rzemiosło i usługi", "ikona": "✂️", "pkd": ["95", "96"] },
+  { "id": "instytucje", "nazwa": "Instytucje i wsparcie biznesu", "ikona": "🏛️", "pkd": ["84", "94"] }
+]
