@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kraśnik Razem</title>
+<meta name="claude:search" content="Strona lokalnej giełdy współpracy firm i rolników z powiatu kraśnickiego. Pokazuje problem, sposób działania giełdy zamówień z agregacją dostaw, branże, dane o rynku, model opłacalności z kalkulatorem i etapy wdrożenia. Malinowa kolorystyka, ilustracja sieci gospodarstw i firm, podobna do strony startupu lub programu samorządowego.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#170b11);--ink:light-dark(#1d1218,#f6eaf0);--muted:light-dark(#6b5a63,#c4aeb9);
+--rasp:#b0174f;--rasp2:light-dark(#e0457b,#ff6b9b);--soft:light-dark(#fbe7ef,#2a1420);--panel:light-dark(#ffffff,#211019);
+--leaf:#2f7d4a;--sun:#f2b632;--line:light-dark(#ecd9e1,#3a2230)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.08;margin:0 0 .5em}
+h1{font-size:clamp(34px,5vw,52px);font-weight:700}
+h2{font-size:clamp(28px,3.6vw,40px);font-weight:700}
+h3{font-size:19px;font-weight:600}
+p{margin:0 0 1em;max-width:68ch}
+a{color:inherit}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.lead{font-size:18px;color:var(--muted)}
+.small{font-size:13px;color:var(--muted)}
+.scroll{overflow-x:auto}
+
+/* nawigacja */
+nav.top{position:sticky;top:0;z-index:10;background:var(--rasp);color:#fff}
+nav.top .in{display:flex;align-items:center;gap:20px;padding:12px max(5vw,16px);max-width:none}
+nav.top b{font-family:Outfit;font-size:20px;white-space:nowrap}
+nav.top .links{display:flex;gap:18px;overflow-x:auto;margin-left:auto;scrollbar-width:none}
+nav.top .links a{text-decoration:none;white-space:nowrap;opacity:.9;padding:10px 0;font-size:15px}
+nav.top .links a:hover{opacity:1;text-decoration:underline}
+
+/* hero */
+.hero{background:var(--rasp);color:#fff;padding-top:clamp(24px,4vw,56px)}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero p.lead{color:#ffe3ee}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;font-weight:600;text-decoration:none;border:2px solid #fff;font-size:16px;cursor:pointer;background:transparent;color:#fff}
+.btn.solid{background:#fff;color:var(--rasp)}
+.btn:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.hero svg{width:100%;height:auto;display:block}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.25);margin-top:clamp(24px,4vw,48px);border-top:1px solid rgba(255,255,255,.25)}
+.figs div{background:var(--rasp);padding:18px 12px 4px 0}
+.figs strong{display:block;font-family:Outfit;font-size:clamp(26px,3.4vw,40px);line-height:1}
+.figs span{font-size:14px;color:#ffe3ee}
+@media(max-width:760px){.hero .in{grid-template-columns:1fr}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* problem */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+ul.pl{list-style:none;padding:0;margin:0}
+ul.pl li{padding:14px 0;border-top:1px solid var(--line)}
+ul.pl li b{display:block;font-family:Outfit;font-size:18px}
+
+/* kroki */
+.soft{background:var(--soft)}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;counter-reset:s;margin-top:24px}
+.steps div{background:var(--panel);border-radius:14px;padding:18px;counter-increment:s}
+.steps div::before{content:counter(s);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--rasp);color:#fff;font-family:Outfit;font-weight:700;margin-bottom:10px}
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.steps{grid-template-columns:1fr}}
+
+/* demo */
+.demo{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px;margin-top:24px}
+@media(max-width:860px){.demo{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+label{font-weight:600;display:block;margin:12px 0 6px}
+input[type=range]{width:100%;height:44px;accent-color:var(--rasp)}
+.val{font-family:Outfit;font-size:30px;font-weight:700;color:var(--rasp2)}
+.farm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-top:1px solid var(--line)}
+.farm .bar{grid-column:1/-1;height:10px;border-radius:5px;background:var(--soft);overflow:hidden}
+.farm .bar i{display:block;height:100%;background:var(--rasp2);transition:width .3s}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.res div{background:var(--soft);border-radius:12px;padding:12px}
+.res strong{display:block;font-family:Outfit;font-size:22px}
+.res span{font-size:13px;color:var(--muted)}
+@media(max-width:480px){.res{grid-template-columns:1fr}}
+
+/* użytkownicy */
+.users{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
+@media(max-width:860px){.users{grid-template-columns:1fr}}
+.users .card h3{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.tag{font:600 13px Inter;padding:2px 10px;border-radius:999px;background:var(--soft);color:var(--rasp2);white-space:nowrap}
+.users ul{padding-left:18px;margin:0}
+.users li{margin:6px 0}
+
+/* branże */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:500 15px Inter;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--rasp);border-color:var(--rasp);color:#fff}
+.chip.new{border-style:dashed}
+#feed{margin-top:18px}
+
+/* rynek */
+.market{background:#1d1218;color:#f6eaf0}
+.market .lead,.market .small{color:#c4aeb9}
+.rows{margin-top:20px}
+.row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0}
+.row .b{height:22px;border-radius:4px;background:#3a2230;overflow:hidden}
+.row .b i{display:block;height:100%;background:var(--rasp2)}
+.row .b i.hl{background:var(--sun)}
+.axes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:20px}
+.axes div{border-top:3px solid var(--rasp2);padding-top:12px}
+.axes div.top{border-color:var(--sun)}
+@media(max-width:900px){.axes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.axes{grid-template-columns:1fr}.row{grid-template-columns:minmax(0,1fr) auto}.row .b{grid-column:1/-1;grid-row:2}}
+
+/* opłacalność */
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:24px}
+@media(max-width:860px){.calc{grid-template-columns:1fr}}
+.cmp .row{grid-template-columns:minmax(0,7em) minmax(0,1fr) auto}
+.cmp .row .b{background:var(--soft)}
+.cmp .row .b i.cost{background:var(--muted)}
+.verdict{font-family:Outfit;font-size:22px;font-weight:600;margin-top:12px}
+.ok{color:var(--leaf)}.no{color:var(--rasp2)}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+
+/* etapy */
+.time{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
+.time div{border-left:4px solid var(--rasp);padding:4px 0 4px 16px}
+@media(max-width:760px){.time{grid-template-columns:1fr}}
+
+footer{background:var(--rasp);color:#fff}
+footer .in{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px}
+footer p{color:#ffe3ee}
+@media(max-width:760px){footer .in{grid-template-columns:1fr}}
+
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<nav class="top"><div class="in">
+  <b>Kraśnik Razem</b>
+  <div class="links">
+    <a href="#jak">Jak to działa</a><a href="#demo">Giełda</a><a href="#kto">Dla kogo</a><a href="#branze">Branże</a><a href="#rynek">Rynek</a><a href="#koszt">Opłacalność</a><a href="#etapy">Etapy</a>
+  </div>
+</div></nav>
+
+<header class="hero band">
+  <div class="in">
+    <div>
+      <h1>Zamówienie jednej firmy to przychód drugiej</h1>
+      <p class="lead">Lokalna giełda współpracy dla powiatu kraśnickiego. Łączy firmy, rolników i większe zakłady, żeby skracać łańcuchy dostaw i dawać zlecenia małym lokalnym firmom.</p>
+      <div class="cta">
+        <a class="btn solid" href="#demo">Zobacz, jak działa zamówienie</a>
+        <a class="btn" href="#koszt">Policz opłacalność</a>
+      </div>
+    </div>
+    <svg viewBox="0 0 560 380" role="img" aria-label="Ilustracja: pola malin i gospodarstwa połączone liniami z przetwórnią i z centrum KCPiI w Kraśniku">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0457b"/><stop offset="1" stop-color="#f58fb0"/></linearGradient>
+        <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4c9a63"/><stop offset="1" stop-color="#2f7d4a"/></linearGradient>
+      </defs>
+      <rect width="560" height="380" rx="24" fill="url(#sky)"/>
+      <circle cx="470" cy="70" r="34" fill="#f2b632"/>
+      <path d="M0 210 C120 170 220 200 330 180 S500 150 560 175 V380 H0Z" fill="#8cc79c" opacity=".6"/>
+      <path d="M0 250 C140 220 260 250 380 228 S520 210 560 222 V380 H0Z" fill="url(#hill)"/>
+      <g stroke="#1f5c34" stroke-width="3" opacity=".55">
+        <path d="M20 300 L200 270"/><path d="M20 320 L210 288"/><path d="M20 340 L220 306"/><path d="M30 360 L230 324"/>
+      </g>
+      <g fill="#b0174f">
+        <circle cx="60" cy="292" r="6"/><circle cx="110" cy="284" r="6"/><circle cx="160" cy="276" r="6"/>
+        <circle cx="70" cy="330" r="6"/><circle cx="125" cy="321" r="6"/><circle cx="180" cy="312" r="6"/>
+      </g>
+      <g stroke="#fff" stroke-width="3" stroke-dasharray="6 7" fill="none" opacity=".95">
+        <path d="M95 225 Q220 160 330 205"/><path d="M190 250 Q260 215 330 215"/><path d="M60 270 Q200 300 330 228"/><path d="M400 200 Q440 150 470 170"/>
+      </g>
+      <g>
+        <path d="M70 230 l25 -20 l25 20 v22 h-50z" fill="#fff"/><path d="M70 230 l25 -20 l25 20" fill="none" stroke="#7a0f36" stroke-width="4"/><rect x="88" y="236" width="14" height="16" fill="#b0174f"/>
+        <path d="M168 252 l22 -18 l22 18 v20 h-44z" fill="#fff"/><path d="M168 252 l22 -18 l22 18" fill="none" stroke="#7a0f36" stroke-width="4"/><rect x="184" y="257" width="12" height="15" fill="#b0174f"/>
+        <path d="M30 282 l20 -16 l20 16 v18 h-40z" fill="#fff"/><rect x="44" y="286" width="11" height="14" fill="#b0174f"/>
+      </g>
+      <g>
+        <rect x="318" y="176" width="110" height="66" rx="4" fill="#fff"/>
+        <path d="M318 176 l22 -20 v20 l22 -20 v20 l22 -20 v20 l22 -20 v20" fill="#fff" stroke="#7a0f36" stroke-width="3"/>
+        <rect x="408" y="130" width="14" height="46" fill="#fff"/><rect x="336" y="200" width="22" height="16" fill="#e0457b"/><rect x="368" y="200" width="22" height="16" fill="#e0457b"/><rect x="398" y="210" width="18" height="32" fill="#7a0f36"/>
+        <text x="373" y="262" text-anchor="middle" font-family="Outfit,sans-serif" font-size="15" font-weight="600" fill="#fff">przetwórnia</text>
+      </g>
+      <g>
+        <rect x="448" y="150" width="70" height="56" rx="4" fill="#fff"/><path d="M444 152 L483 126 L522 152Z" fill="#f2b632"/>
+        <rect x="474" y="180" width="18" height="26" fill="#b0174f"/>
+        <text x="483" y="226" text-anchor="middle" font-family="Outfit,sans-serif" font-size="15" font-weight="600" fill="#fff">KCPiI</text>
+      </g>
+      <text x="118" y="372" text-anchor="middle" font-family="Outfit,sans-serif" font-size="15" font-weight="600" fill="#fff">gospodarstwa z malinami</text>
+      <g transform="translate(196 140)">
+        <rect width="150" height="44" rx="22" fill="#fff"/>
+        <text x="75" y="28" text-anchor="middle" font-family="Inter,sans-serif" font-size="15" font-weight="600" fill="#b0174f">5 t malin do 15.07</text>
+      </g>
+    </svg>
+  </div>
+  <div class="in figs">
+    <div><strong>7 694</strong><span>firm w powiecie (GUS, 2025)</span></div>
+    <div><strong>96,8%</strong><span>to mikrofirmy do 9 osób</span></div>
+    <div><strong>ok. 5 906 ha</strong><span>malin i porzeczek (Starostwo)</span></div>
+    <div><strong>0</strong><span>grup producentów w powiecie (ARiMR, XII 2026)</span></div>
+  </div>
+</header>
+
+<section class="band" id="problem">
+  <div class="in two">
+    <div>
+      <h2>Firmy w powiecie działają obok siebie, a nie dzięki sobie</h2>
+      <p class="lead">Lokalne firmy nie wiedzą, kto w okolicy produkuje to, czego potrzebują. Kupują z daleka, a pieniądze i zlecenia wyjeżdżają z powiatu.</p>
+      <p>W powiecie przeciętne wynagrodzenie to 81% średniej krajowej, a bezrobocie wynosi 11,6% (GUS, 2025). Każde zlecenie, które zostaje na miejscu, ma tu znaczenie.</p>
+    </div>
+    <ul class="pl">
+      <li><b>Nikt nie wie, kto co robi w okolicy</b>Wymiana informacji idzie przez znajomości i grupy na Facebooku.</li>
+      <li><b>Małe gospodarstwo nie spełni dużego zamówienia</b>Pojedynczo rolnicy nie mają dostępu do przetwórni i oddają marżę skupom.</li>
+      <li><b>Duże zakłady nie znają lokalnych podwykonawców</b>Szukają dostawców w całej Polsce, choć część z nich jest kilka kilometrów dalej.</li>
+      <li><b>Urząd nie ma obrazu lokalnego rynku</b>Nie wiadomo, czego w powiecie brakuje, a co już się produkuje.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band soft" id="jak">
+  <div class="in">
+    <h2>Od ogłoszenia do umowy w pięciu krokach</h2>
+    <p class="lead">To, czego nie daje Facebook ani zwykły katalog firm: kilku małych dostawców razem realizuje jedno duże zamówienie.</p>
+    <div class="steps">
+      <div><h3>Ogłoszenie</h3>Firma dodaje zapotrzebowanie: produkt, ilość, termin, cenę, wymagania i sposób odbioru.</div>
+      <div><h3>Zestaw dostawców</h3>System składa zamówienie z kilku pobliskich gospodarstw albo firm, według PKD i odległości.</div>
+      <div><h3>Powiadomienia</h3>Pasujące firmy i rolnicy dostają SMS lub e-mail. Nie muszą niczego szukać.</div>
+      <div><h3>Zgłoszenia</h3>Każdy deklaruje swoją część, na przykład „dostarczę 2 t”. Zamówienie może być realizowane częściowo.</div>
+      <div><h3>Umowa i ocena</h3>Obie strony potwierdzają umowę i odbiór, a potem oceniają współpracę. Umowę zawierają same firmy.</div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="demo">
+  <div class="in">
+    <h2>Przetwórnia potrzebuje malin. Giełda składa dostawę z gospodarstw w okolicy</h2>
+    <p class="lead">Przesuń suwaki, żeby zobaczyć, ile gospodarstw obsłuży zamówienie i ile pieniędzy zostanie w powiecie.</p>
+    <div class="demo">
+      <div class="card">
+        <h3>Nowe zamówienie</h3>
+        <label for="qty">Ilość malin przemysłowych</label>
+        <div class="val"><span id="qtyv"></span> t</div>
+        <input type="range" id="qty" min="1" max="12" step="0.5" value="5">
+        <label for="rad">Promień wyszukiwania</label>
+        <div class="val"><span id="radv"></span> km</div>
+        <input type="range" id="rad" min="5" max="40" step="5" value="25">
+        <p class="small">Cena: 15,50 zł/kg, skupy pod Kraśnikiem, X 2026 (sad24.pl). Marża skupu, którą zachowuje rolnik: ok. 0,50 zł/kg (UOKiK). Prowizja giełdy: 1%.</p>
+      </div>
+      <div class="card">
+        <h3>Proponowany zestaw dostawców</h3>
+        <div id="farms"></div>
+        <div class="res" id="res"></div>
+        <p class="small">Gospodarstwa w tym przykładzie są fikcyjne. Odległości są przybliżone.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band soft" id="kto">
+  <div class="in">
+    <h2>Najpierw rolnicy i przetwórnie, potem cała sieć firm</h2>
+    <div class="users" id="users"></div>
+    <p class="small" style="margin-top:16px">Potrzeby to hipotezy zespołu, sprawdzane w rozmowach z firmami.</p>
+  </div>
+</section>
+
+<section class="band" id="branze">
+  <div class="in">
+    <h2>Wybierz branże, a feed pokaże tylko pasujące okazje</h2>
+    <p class="lead">Każda branża ma przypisane kody PKD 2025, więc dopasowanie działa automatycznie. Linią przerywaną oznaczono branże proponowane jako nowe.</p>
+    <div class="chips" id="chips"></div>
+    <div id="feed" class="card"></div>
+  </div>
+</section>
+
+<section class="band market" id="rynek">
+  <div class="in">
+    <h2>Mikrofirm jest 7 451, a dużych zakładów tylko 3</h2>
+    <p class="lead">Mikrofirmy nie mają działu zakupów ani handlowca. Dlatego połączenie ich w sieć daje najwięcej.</p>
+    <div class="rows" id="sizes"></div>
+    <p class="small">Podmioty w rejestrze REGON według liczby pracujących, powiat kraśnicki, 2025. Źródło: GUS, Bank Danych Lokalnych. Skala słupków jest logarytmiczna, żeby było widać małe grupy.</p>
+    <h3 style="margin-top:36px">Pięć obszarów, w których firmy mogą zarabiać na współpracy</h3>
+    <div class="axes" id="axes"></div>
+  </div>
+</section>
+
+<section class="band" id="koszt">
+  <div class="in">
+    <h2>Przez 3 lata płaci KCPiI, potem giełda utrzymuje się z opłat</h2>
+    <p class="lead">Roczny koszt to ok. 100–125 tys. zł (szacunek). To 2–3% budżetu działania KCPiI (4,48 mln zł) na rok. Od 4. roku koszt mogą pokryć abonament dla większych firm i prowizja od transakcji.</p>
+    <div class="calc">
+      <div class="card">
+        <h3>Kalkulator od 4. roku</h3>
+        <label for="firms">Firmy płacące abonament: <span id="firmsv"></span></label>
+        <input type="range" id="firms" min="0" max="300" step="10" value="120">
+        <label for="fee">Abonament miesięczny: <span id="feev"></span> zł</label>
+        <input type="range" id="fee" min="0" max="150" step="1" value="49">
+        <label for="gmv">Obrót zawarty przez giełdę: <span id="gmvv"></span> mln zł/rok</label>
+        <input type="range" id="gmv" min="0" max="15" step="0.5" value="4">
+        <label for="com">Prowizja: <span id="comv"></span>%</label>
+        <input type="range" id="com" min="0" max="3" step="0.25" value="1">
+        <p class="small">Rolnicy i mikrofirmy korzystają za darmo. Abonament płacą większe firmy.</p>
+      </div>
+      <div class="card cmp">
+        <h3>Przychód a koszt roczny</h3>
+        <div class="rows" id="cmp"></div>
+        <div class="verdict" id="verdict"></div>
+        <p class="small">Koszt: koszt środkowy 112,5 tys. zł rocznie.</p>
+      </div>
+    </div>
+    <div class="scroll" style="margin-top:28px">
+    <table class="stack">
+      <thead><tr><th>Koszt roczny</th><th>Kwota</th><th>Skąd ta liczba</th></tr></thead>
+      <tbody>
+        <tr><td>Opiekun sieci (1 etat)</td><td>75–100 tys. zł</td><td>Inspektor w administracji, Lublin, ok. 5,1 tys. zł brutto miesięcznie, z kosztami pracodawcy (KPRM, nabory)</td></tr>
+        <tr><td>Serwer i utrzymanie</td><td>6–10 tys. zł</td><td>Szacunek. Alternatywa: wdrożenie gotowego Open Food Network (licencja AGPL)</td></tr>
+        <tr><td>4 spotkania sieci w KCPiI</td><td>8 tys. zł</td><td>Szacunek</td></tr>
+        <tr><td>Promocja</td><td>5–7 tys. zł</td><td>Szacunek</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p style="margin-top:20px">Dodatkowe źródło: LGD Ziemi Kraśnickiej ma konkurs na krótkie łańcuchy dostaw o wartości <b>50 000 €</b> (LSR 2023–2027).</p>
+  </div>
+</section>
+
+<section class="band soft" id="etapy">
+  <div class="in">
+    <h2>Pilotaż na jednym łańcuchu, potem kolejne branże</h2>
+    <div class="time">
+      <div><h3>Etap 1: giełda</h3>Profile firm z KRS, CEIDG i REGON. Rejestracja rolników na miejscu w KCPiI. Giełda zamówień z częściową realizacją i powiadomienia SMS. Pilotaż: maliny i przetwórnia, 20–30 firm i gospodarstw.</div>
+      <div><h3>Etap 2: sieć</h3>Feed branżowy, konta pracowników, oceny po współpracy, kalendarz spotkań w KCPiI.</div>
+      <div><h3>Etap 3: dane</h3>Agent AI wskazuje luki w łańcuchach dostaw i odpowiada na pytania typu „kto w okolicy dostarczy X?”. Panel dla urzędu pokazuje tylko dane zbiorcze.</div>
+    </div>
+    <h3 style="margin-top:36px">Po czym poznamy sukces</h3>
+    <div class="scroll">
+    <table class="stack">
+      <thead><tr><th>Miernik</th><th>Cel na rok pilotażu</th></tr></thead>
+      <tbody>
+        <tr><td>Firmy i gospodarstwa w sieci</td><td>40 (Katowice „Kupuj lokalnie”: 52 firmy na edycję)</td></tr>
+        <tr><td>Kontakty nawiązane przez giełdę</td><td>50</td></tr>
+        <tr><td>Kontakty zakończone umową</td><td>10–15%</td></tr>
+        <tr><td>Wartość lokalnych transakcji</td><td>ok. 390 tys. zł (5 umów po ok. 77,5 tys. zł)</td></tr>
+        <tr><td>Rolnicy i mikrofirmy z pierwszym większym zamówieniem</td><td>liczone od startu</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="small">Cele są szacunkiem zespołu na podstawie programów w Katowicach i Toruniu.</p>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="in">
+    <div>
+      <h2>Kraśnik Razem</h2>
+      <p>Siedziba i punkt pomocy: Kraśnickie Centrum Przedsiębiorczości i Innowacji. Tam rolnicy i firmy założą profil, spotkają się i dostaną pomoc.</p>
+      <p class="small" style="color:#ffd0e0">Projekt zespołu na KRAS/HACK 2026, wyzwanie 01 „Razem możemy więcej”. Nazwa jest robocza.</p>
+    </div>
+    <div>
+      <h3>Zasady</h3>
+      <p>Firma sama zatwierdza swój profil. Nie zbieramy danych z Facebooka. Urząd widzi tylko dane zbiorcze, bez transakcji konkretnych firm. Platforma łączy strony, a umowę zawierają one same.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const zl=n=>Math.round(n).toLocaleString('pl-PL')+' zł';
+
+// --- demo giełdy (gospodarstwa fikcyjne) ---
+const farms=[
+ {n:'Gospodarstwo w Wilkołazie',km:9,t:2},
+ {n:'Gospodarstwo w Urzędowie',km:12,t:1.5},
+ {n:'Gospodarstwo w Zakrzówku',km:16,t:2.5},
+ {n:'Gospodarstwo w Dzierzkowicach',km:19,t:1},
+ {n:'Gospodarstwo w Szastarce',km:23,t:2},
+ {n:'Gospodarstwo w Gościeradowie',km:31,t:3},
+ {n:'Gospodarstwo w Annopolu',km:38,t:2}
+];
+const PRICE=15.5,MARGIN=0.5,FEE=0.01;
+function demo(){
+  const q=+$('qty').value,r=+$('rad').value;
+  $('qtyv').textContent=q.toLocaleString('pl-PL');$('radv').textContent=r;
+  let left=q,used=0,html='';
+  for(const f of farms){
+    const inR=f.km<=r, take=inR?Math.min(f.t,Math.max(left,0)):0;
+    if(take>0){left-=take;used++;}
+    html+=`<div class="farm"><span>${f.n} · ${f.km} km${inR?'':' (poza promieniem)'}</span><b>${take>0?take.toLocaleString('pl-PL')+' t':'–'}</b><div class="bar"><i style="width:${take/f.t*100}%"></i></div></div>`;
+  }
+  const done=q-Math.max(left,0), val=done*1000*PRICE, extra=done*1000*MARGIN-val*FEE;
+  $('farms').innerHTML=html;
+  $('res').innerHTML=`<div><strong>${used} gosp.</strong><span>${left>0?'brakuje '+left.toLocaleString('pl-PL')+' t, zwiększ promień':'pokrywa całe zamówienie'}</span></div>
+  <div><strong>${zl(val)}</strong><span>zostaje w powiecie</span></div>
+  <div><strong>+${zl(extra)}</strong><span>więcej dla rolników niż przez skup</span></div>`;
+}
+['qty','rad'].forEach(i=>$(i).addEventListener('input',demo));demo();
+
+// --- użytkownicy ---
+const users=[
+ {h:'Rolnicy i sadownicy',p:'start',l:['Sprzedaż bez pośrednika, który zabiera marżę','Pewny odbiorca przed sezonem','Kilka gospodarstw razem na jedno duże zamówienie','Profil zakłada opiekun sieci, obsługa z telefonu i przez SMS']},
+ {h:'Przetwórnie i większe firmy',p:'start',l:['Stabilne dostawy surowca w sezonie','Szybkie uzupełnienie braków, np. 2 t na jutro','Krótszy transport i świeższy surowiec','Pochodzenie surowca do etykiety „lokalne”']},
+ {h:'Przemysł i budownictwo',p:'etap 2',l:['Lokalni podwykonawcy: obróbka, części, montaż','Szybki serwis bez czekania na dostawę z Polski','Transport, ochrona, BHP, IT w jednym katalogu']},
+ {h:'Gastronomia i handel',p:'etap 2',l:['Lokalne produkty jako wyróżnik w menu lub na półce','Małe, regularne dostawy zamiast hurtu','Dostawca sprawdzony przez innych']},
+ {h:'Małe firmy usługowe',p:'etap 2',l:['Pierwsi lokalni klienci B2B','Wejście do łańcucha dostaw większej firmy','Polecenia i spotkania w KCPiI']},
+ {h:'Urząd miasta i starostwo',p:'etap 3',l:['Aktualny obraz lokalnego rynku','Raport o lukach w łańcuchach dostaw','Tylko dane zbiorcze i zanonimizowane']}
+];
+$('users').innerHTML=users.map(u=>`<div class="card"><h3>${u.h}<span class="tag">${u.p}</span></h3><ul>${u.l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+
+// --- branże i feed (ogłoszenia przykładowe) ---
+const br=[
+ ['Rolno-hodowlano-leśna',0],['Spożywcza',0],['Produkcyjno-przetwórcza',0],['Budowlana',0],['TSL',0],['Handlowa',0],['Mechaniczno-motoryzacyjna',0],['Elektro-energetyczna',0],['Informatyczna (IT)',0],['Finansowo-prawna',0],['Administracyjno-biurowa',0],['Edukacyjna',0],['Gastronomiczno-turystyczna',0],['Medyczno-opiekuńcza',0],['Ochrony i bezpieczeństwa',0],
+ ['Usługi dla rolnictwa',1],['Drzewna i meblarska',1],['Marketing, media, druk',1],['Odpady i usługi komunalne',1],['Nieruchomości',1],['Rzemiosło i usługi dla ludności',1]
+];
+const ads=[
+ ['Rolno-hodowlano-leśna','Przetwórnia szuka 5 t malin przemysłowych do 15.07, odbiór własny'],
+ ['Spożywcza','Cukiernia szuka stałego dostawcy malin deserowych, 50 kg tygodniowo'],
+ ['Usługi dla rolnictwa','Grupa gospodarstw zamówi wspólnie opryski sadownicze, 40 ha'],
+ ['Produkcyjno-przetwórcza','Zakład metalowy szuka kooperanta do obróbki CNC, seria 2 000 szt.'],
+ ['Mechaniczno-motoryzacyjna','Pilnie potrzebny serwis wózka widłowego w zakładzie przy ul. Przemysłowej'],
+ ['Budowlana','Szukamy podwykonawcy instalacji elektrycznych do hali magazynowej'],
+ ['TSL','Wolny transport chłodniczy w weekendy, trasa Kraśnik–Lublin'],
+ ['Marketing, media, druk','Drukarnia oferuje etykiety „Produkt z Ziemi Kraśnickiej” dla przetwórni'],
+ ['Handlowa','Sklep spożywczy przyjmie lokalne soki i dżemy do sprzedaży'],
+ ['Elektro-energetyczna','Firma OZE: wspólny audyt energetyczny dla 5 zakładów w strefie'],
+ ['Informatyczna (IT)','Szukamy lokalnej firmy do wdrożenia sklepu internetowego'],
+ ['Edukacyjna','Szkolenie BHP dla pracowników sezonowych, KCPiI, lipiec']
+];
+let sel=new Set(['Rolno-hodowlano-leśna','Spożywcza']);
+try{const s=JSON.parse(localStorage.getItem('kr-branze'));if(Array.isArray(s))sel=new Set(s)}catch(e){}
+function chips(){
+  $('chips').innerHTML=br.map(([n,isNew],i)=>`<button class="chip${isNew?' new':''}" id="b${i}" aria-pressed="${sel.has(n)}" data-n="${n}">${n}</button>`).join('');
+  const list=ads.filter(a=>sel.has(a[0]));
+  $('feed').innerHTML=`<h3>Twój feed: ${list.length} ${list.length===1?'okazja':'okazji'}</h3>`+(list.length?list.map(a=>`<div class="farm"><span>${a[1]}</span><span class="tag">${a[0]}</span></div>`).join(''):'<p>Zaznacz branże powyżej.</p>')+'<p class="small" style="margin:12px 0 0">Ogłoszenia są przykładowe.</p>';
+}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const n=b.dataset.n;sel.has(n)?sel.delete(n):sel.add(n);try{localStorage.setItem('kr-branze',JSON.stringify([...sel]))}catch(e){}chips();});
+chips();
+
+// --- rynek ---
+const sizes=[['0–9 osób',7451],['10–49 osób',203],['50–249 osób',36],['250–999 osób',3]];
+const mx=Math.log10(7451);
+$('sizes').innerHTML=sizes.map(([n,v],i)=>`<div class="row"><span>${n}</span><div class="b"><i class="${i?'':'hl'}" style="width:${Math.max(Math.log10(v)/mx*100,4)}%"></i></div><b>${v.toLocaleString('pl-PL')}</b></div>`).join('');
+const axes=[
+ ['Maliny dla mroźni','ok. 5 tys. gospodarstw, zero grup producentów. Jedno zamówienie 5 t to 77 500 zł.',1],
+ ['Podwykonawstwo dla przemysłu','Mesko buduje halę pocisków 155 mm (koniec planowany na koniec 2027). FŁT, TN Polska, NABOR, GUMET.',1],
+ ['Konsorcja budowlane','1 367 jednoosobowych firm budowlanych. Park przemysłowy ok. 75 ha i przebudowa KCPiI.',0],
+ ['Opakowania i druk','AJG, ROLFLEX i drukarnie mogą robić opakowania i etykiety dla przetwórni.',0],
+ ['Wspólne zakupy','1 334 jednoosobowe firmy handlowe. Grupa zakupowa daje lepsze ceny.',0]
+];
+$('axes').innerHTML=axes.map(([h,t,top])=>`<div class="${top?'top':''}"><h3>${h}</h3><p>${t}</p></div>`).join('');
+
+// --- kalkulator ---
+const COST=112500;
+function calc(){
+  const f=+$('firms').value,fee=+$('fee').value,g=+$('gmv').value,c=+$('com').value;
+  $('firmsv').textContent=f;$('feev').textContent=fee;$('gmvv').textContent=g.toLocaleString('pl-PL');$('comv').textContent=c.toLocaleString('pl-PL');
+  const a=f*fee*12,p=g*1e6*c/100,sum=a+p,m=Math.max(sum,COST);
+  const rows=[['Abonament',a,''],['Prowizja',p,''],['Razem',sum,''],['Koszt',COST,'cost']];
+  $('cmp').innerHTML=rows.map(([n,v,k])=>`<div class="row"><span>${n}</span><div class="b"><i class="${k}" style="width:${v/m*100}%"></i></div><b>${zl(v)}</b></div>`).join('');
+  const d=sum-COST;
+  $('verdict').innerHTML=d>=0?`<span class="ok">Nadwyżka ${zl(d)} rocznie</span>`:`<span class="no">Brakuje ${zl(-d)} rocznie</span>`;
+}
+['firms','fee','gmv','com'].forEach(i=>$(i).addEventListener('input',calc));calc();
+}
+</script>
+</body>
+</html>
