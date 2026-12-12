@@ -1,0 +1,80 @@
+[
+  {
+    "id": "nierejestrowana",
+    "nazwa": "Działalność nierejestrowana",
+    "grupa": "Bez rejestracji",
+    "opis": "Drobna działalność osoby fizycznej z przychodem do limitu ustawowego, bez wpisu do CEIDG."
+  },
+  {
+    "id": "jdg",
+    "nazwa": "Jednoosobowa działalność gospodarcza (JDG)",
+    "grupa": "CEIDG",
+    "opis": "Przedsiębiorca – osoba fizyczna, wpis do CEIDG."
+  },
+  {
+    "id": "s.c.",
+    "nazwa": "Spółka cywilna (s.c.)",
+    "grupa": "CEIDG",
+    "opis": "Umowa wspólników; każdy wspólnik ma wpis w CEIDG."
+  },
+  {
+    "id": "sp.j.",
+    "nazwa": "Spółka jawna (sp.j.)",
+    "grupa": "Spółka osobowa, KRS",
+    "opis": "Wspólnicy odpowiadają całym majątkiem."
+  },
+  {
+    "id": "sp.p.",
+    "nazwa": "Spółka partnerska (sp.p.)",
+    "grupa": "Spółka osobowa, KRS",
+    "opis": "Dla wolnych zawodów, np. lekarzy, prawników, architektów."
+  },
+  {
+    "id": "sp.k.",
+    "nazwa": "Spółka komandytowa (sp.k.)",
+    "grupa": "Spółka osobowa, KRS",
+    "opis": "Komplementariusz odpowiada całym majątkiem, komandytariusz do sumy komandytowej."
+  },
+  {
+    "id": "s.k.a.",
+    "nazwa": "Spółka komandytowo-akcyjna (S.K.A.)",
+    "grupa": "Spółka osobowa, KRS",
+    "opis": "Komplementariusz i akcjonariusze."
+  },
+  {
+    "id": "sp. z o.o.",
+    "nazwa": "Spółka z ograniczoną odpowiedzialnością (sp. z o.o.)",
+    "grupa": "Spółka kapitałowa, KRS",
+    "opis": "Kapitał zakładowy min. 5 000 zł."
+  },
+  {
+    "id": "psa",
+    "nazwa": "Prosta spółka akcyjna (P.S.A.)",
+    "grupa": "Spółka kapitałowa, KRS",
+    "opis": "Kapitał akcyjny od 1 zł."
+  },
+  {
+    "id": "sa",
+    "nazwa": "Spółka akcyjna (S.A.)",
+    "grupa": "Spółka kapitałowa, KRS",
+    "opis": "Kapitał zakładowy min. 100 000 zł."
+  },
+  {
+    "id": "gospodarstwo",
+    "nazwa": "Gospodarstwo rolne",
+    "grupa": "Rolnicy",
+    "opis": "Rolnik, zwykle poza CEIDG i KRS; rejestracja w KCPiI."
+  },
+  {
+    "id": "organizacja",
+    "nazwa": "Stowarzyszenie / fundacja / izba",
+    "grupa": "KRS",
+    "opis": "Organizacje pozarządowe i samorząd gospodarczy."
+  },
+  {
+    "id": "instytucja",
+    "nazwa": "Instytucja publiczna",
+    "grupa": "Sektor publiczny",
+    "opis": "Jednostki samorządu i ich jednostki."
+  }
+]

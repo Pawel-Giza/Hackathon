@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kraśnik Razem – prezentacja</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: #0f2236; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .deck { height: 100%; display: grid; place-items: center; }
+    .slide { display: none; width: min(1200px, 96vw); aspect-ratio: 16 / 9; background: #fff; color: #18202b; border-radius: 16px; padding: 4.5% 6%; position: relative; overflow: hidden; }
+    .slide.on { display: flex; flex-direction: column; }
+    .slide h1 { font-size: clamp(28px, 4.2vw, 54px); line-height: 1.1; margin: 0 0 .4em; color: #1f4e79; }
+    .slide h2 { font-size: clamp(22px, 3vw, 40px); margin: 0 0 .6em; color: #1f4e79; }
+    .slide p, .slide li { font-size: clamp(15px, 1.7vw, 24px); line-height: 1.45; }
+    .slide ul { padding-left: 1.1em; margin: .2em 0; } .slide li { margin: .25em 0; }
+    .kicker { text-transform: uppercase; letter-spacing: .08em; font-size: clamp(11px, 1vw, 14px); color: #4f5a6b; font-weight: 700; margin-bottom: .6em; }
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 4%; flex: 1; }
+    .cols4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2.5%; flex: 1; }
+    .box { background: #f2f5f9; border-radius: 12px; padding: 4% 5%; }
+    .box h3 { margin: 0 0 .3em; font-size: clamp(15px, 1.6vw, 22px); color: #1f4e79; }
+    .box p, .box li { font-size: clamp(13px, 1.4vw, 19px); margin: .2em 0; }
+    .big { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3%; margin: 2% 0; }
+    .big div { background: #f2f5f9; border-radius: 12px; padding: 5%; }
+    .big b { display: block; font-size: clamp(30px, 4.5vw, 64px); color: #1f4e79; line-height: 1; margin-bottom: .2em; }
+    .big span { font-size: clamp(13px, 1.4vw, 19px); }
+    .src { position: absolute; bottom: 3%; left: 6%; right: 6%; font-size: clamp(10px, .9vw, 13px); color: #4f5a6b; }
+    .quote { font-size: clamp(18px, 2.2vw, 30px); border-left: 6px solid #2f6fa8; padding-left: 1em; margin: .6em 0; color: #18202b; }
+    .flow { display: flex; gap: 2%; align-items: stretch; margin-top: 2%; }
+    .flow div { flex: 1; background: #f2f5f9; border-radius: 12px; padding: 3%; font-size: clamp(13px, 1.4vw, 19px); }
+    .flow b { display: block; color: #1f4e79; font-size: clamp(15px, 1.6vw, 22px); margin-bottom: .3em; }
+    .plus { color: #1d7a4c; } .minus { color: #a1261b; }
+    .qr { display: flex; gap: 5%; align-items: center; flex: 1; }
+    .qr img { width: 32%; aspect-ratio: 1; background: #f2f5f9; border-radius: 12px; }
+    .url { font-size: clamp(20px, 2.6vw, 36px); font-weight: 700; color: #1f4e79; word-break: break-all; }
+    .bar { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); color: #cfd8e3; font-size: 13px; display: flex; gap: 12px; align-items: center; }
+    .bar button { background: #1f4e79; color: #fff; border: 0; border-radius: 8px; padding: 6px 12px; cursor: pointer; font: inherit; }
+    .notes { position: fixed; top: 10px; right: 10px; width: 340px; max-height: 60vh; overflow: auto; background: #fffbe6; color: #3a2f00; border-radius: 10px; padding: 12px 14px; font-size: 14px; line-height: 1.45; display: none; }
+    body.shownotes .notes { display: block; }
+    .live b { transition: color .3s; }
+  </style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <section class="slide" data-notes="Jedno zdanie na start: co zrobiliśmy i komu to sprzedajemy. Nie przechodzimy po funkcjach. Rada z panelu z jury: pigułka na pierwszym slajdzie.">
+    <div class="kicker">KRAS/HACK 2026 · wyzwanie 01 „Razem możemy więcej”</div>
+    <h1>Kraśnik Razem: zlecenia zostają w powiecie</h1>
+    <div class="cols4">
+      <div class="box"><h3>Co zrobiliśmy</h3><p>Działającą giełdę zleceń dla firm z powiatu: ogłoszenie, oferty, wybór, ocena. Na komputerze i telefonie.</p></div>
+      <div class="box"><h3>Komu to sprzedajemy</h3><p>Operatorem ma być KCPiI. Dla firm bezpłatnie. Korzyść dla powiatu: pieniądze i praca zostają na miejscu.</p></div>
+      <div class="box"><h3 class="plus">Plusy</h3><p>Oceny tylko po prawdziwym zleceniu. Łańcuchy kilku firm. Działa też przez telefon i SMS.</p></div>
+      <div class="box"><h3 class="minus">Minusy</h3><p>Sieć jest warta tyle, ile firm w niej jest. Dlatego potrzebny operator na miejscu, który je zbierze.</p></div>
+    </div>
+  </section>
+
+  <section class="slide" data-notes="Liczby z GUS i Bankiera. Cytat od przedsiębiorcy z naszej rozmowy 12.12 (bez nazwiska, nie mamy zgody na cytat z nazwiskiem).">
+    <div class="kicker">Problem</div>
+    <h2>Firmy działają obok siebie, a nie dzięki sobie</h2>
+    <div class="big">
+      <div><b>10,6%</b><span>bezrobocie w powiecie, w kraju 5,1%</span></div>
+      <div><b>96,8%</b><span>firm to mikrofirmy, bez działu sprzedaży</span></div>
+      <div><b>310+</b><span>osób traci pracę w FŁT, część produkcji idzie do dostawców zewnętrznych</span></div>
+    </div>
+    <p class="quote">„12 opinii, z czego dwie wystawiła siostra.”</p>
+    <div class="src">Źródła: GUS, obwieszczenie o stopie bezrobocia wg powiatów, stan 30.06.2025; GUS BDL; Bankier.pl („Polski gigant zwolni ponad 310 osób”); rozmowa z przedsiębiorcami z Kraśnika, 12.12.2026.</div>
+  </section>
+
+  <section class="slide" data-notes="Krótko, bez klikania po wszystkich ekranach.">
+    <div class="kicker">Rozwiązanie</div>
+    <h2>Cztery kroki</h2>
+    <div class="flow">
+      <div><b>1. Ogłoszenie</b>Firma pisze, czego potrzebuje, na kiedy i za ile.</div>
+      <div><b>2. Dopasowanie</b>Pasujące firmy z okolicy dostają powiadomienie na telefon.</div>
+      <div><b>3. Oferty</b>Cena i termin. Można dopytać. Wybór zatwierdza termin.</div>
+      <div><b>4. Ocena</b>Opinia i „czy w terminie” trafiają na wizytówkę.</div>
+    </div>
+    <p style="margin-top:4%">Gdy potrzeba kilku firm, np. cięcie, nadruk i transport, firma buduje <b>łańcuch</b>: każdy etap trafia do innej branży.</p>
+  </section>
+
+  <section class="slide" data-notes="To odpowiada na pytanie: dlaczego to nie kolejny katalog firm ani b2match. b2match i EEN to jednorazowe giełdy przy targach.">
+    <div class="kicker">Co jest nowe</div>
+    <h2>Dlaczego to nie kolejny katalog firm</h2>
+    <div class="cols4">
+      <div class="box"><h3>Zaufanie z prawdziwych zleceń</h3><p>Ocenę wystawia tylko strona wykonanego zlecenia. Do tego odsetek zleceń w terminie.</p></div>
+      <div class="box"><h3>Łańcuchy dostawców</h3><p>Jeden produkt, kilka firm z powiatu. Aplikacja liczy kilometry dostaw w porównaniu z dostawcą z daleka.</p></div>
+      <div class="box"><h3>Dopasowanie do firmy i działu</h3><p>Sprzedaż widzi ogłoszenia dla siebie, zakupy dostawców. Każdy wynik ma uzasadnienie w punktach.</p></div>
+      <div class="box"><h3>Dla każdego</h3><p>Powiadomienia na telefon, SMS dla rolników, oddzwonienie dla starszych, kontakt bez dzwonienia dla niesłyszących.</p></div>
+    </div>
+  </section>
+
+  <section class="slide" data-notes="DEMO NA ŻYWO. Telefon 1: /app?jako=firma-x, dodaj ogłoszenie w kategorii Transport. Telefon 2: /app?jako=p-trans. Na telefonie 2 pojawia się powiadomienie z wibracją. Potem złóż ofertę z telefonu 2 – telefon 1 dostaje powiadomienie o ofercie.">
+    <div class="kicker">Demo na żywo</div>
+    <h2>Ogłoszenie na jednym telefonie, powiadomienie na drugim</h2>
+    <div class="flow">
+      <div><b>Telefon 1: Firma X</b>Dodaje ogłoszenie „Transport palet do Lublina”.</div>
+      <div><b>Telefon 2: przewoźnik</b>Po sekundzie dostaje powiadomienie z odległością i wibracją.</div>
+      <div><b>Telefon 2</b>Składa ofertę z ceną i terminem.</div>
+      <div><b>Telefon 1</b>Dostaje powiadomienie o ofercie i wybiera wykonawcę.</div>
+    </div>
+  </section>
+
+  <section class="slide live" data-notes="Te liczby pobierają się na żywo z aplikacji. To dane demonstracyjne: mówimy to wprost.">
+    <div class="kicker">Aplikacja w liczbach (na żywo, dane demonstracyjne)</div>
+    <h2>Co już działa</h2>
+    <div class="big">
+      <div><b id="s-firmy">–</b><span>firm w sieci, w tym <span id="s-realne">–</span> realnych z danych publicznych</span></div>
+      <div><b id="s-zreal">–</b><span>wykonanych zleceń, średnia ocena <span id="s-ocena">–</span>/5</span></div>
+      <div><b id="s-branze">–</b><span>branż, <span id="s-otwarte">–</span> otwartych ogłoszeń, <span id="s-lan">–</span> łańcuchy</span></div>
+    </div>
+    <p>Do tego: rekomendacje dla 7 działów firmy, panel luk dla KCPiI, regulamin z zasadami RODO, 60+ automatycznych testów.</p>
+  </section>
+
+  <section class="slide" data-notes="Wdrożenie bez tabel kosztów (decyzja zespołu). Mówimy: kto prowadzi, gdzie są dane, co dalej. Pomysł bazy kompetencji padł na panelu od firmy NABOR.">
+    <div class="kicker">Wdrożenie</div>
+    <h2>Kto to poprowadzi i co dalej</h2>
+    <div class="cols">
+      <div>
+        <ul>
+          <li><b>Operator:</b> KCPiI, na miejscu w Kraśniku.</li>
+          <li><b>Dane:</b> tylko dane firmy z rejestru, serwer u operatora, dopasowanie bez płatnych usług AI.</li>
+          <li><b>Start:</b> firmy, które już chcą dołączyć: 2 deklaracje i 1 zgoda na test po rozmowie 12.12.</li>
+        </ul>
+      </div>
+      <div>
+        <ul>
+          <li><b>Środowisko:</b> krótsze dostawy, mniej kilometrów ciężarówek.</li>
+          <li><b>Kolejny krok:</b> baza kompetencji, czyli pracodawcy szukają ludzi po umiejętnościach. O to prosiła firma na panelu 12.12.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-notes="Wymóg regulaminu: §9 ust. 5. Uzupełnijcie listę o narzędzia, których używał każdy z zespołu.">
+    <div class="kicker">Regulamin §9 ust. 5</div>
+    <h2>Narzędzia AI i zasoby, z których korzystaliśmy</h2>
+    <ul>
+      <li>Claude (Anthropic): kod aplikacji, analiza notatek i źródeł, szkice tekstów.</li>
+      <li>Whisper: automatyczna transkrypcja nagrań rozmów z przedsiębiorcami.</li>
+      <li>Dane: GUS, KRS, strony firm, rozmowy z przedsiębiorcami z Kraśnika.</li>
+      <li class="small">(Zespół: dopisać pozostałe narzędzia.)</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-notes="Telefon jury musi być w tej samej sieci Wi-Fi co komputer z serwerem. Kod QR generuje się z adresu w sieci lokalnej.">
+    <div class="kicker">Sprawdźcie sami</div>
+    <h2>Zeskanujcie i dodajcie ogłoszenie</h2>
+    <div class="qr">
+      <img id="qr" alt="Kod QR do aplikacji">
+      <div><p>Otwórz na telefonie:</p><div class="url" id="url">…</div><p class="small">Telefon musi być w tej samej sieci Wi-Fi.</p></div>
+    </div>
+  </section>
+
+</div>
+<aside class="notes" id="notes"></aside>
+<div class="bar"><button id="prev" aria-label="Poprzedni slajd">‹</button><span id="pos"></span><button id="next" aria-label="Następny slajd">›</button><button id="nt">Notatki (N)</button><button id="fs">Pełny ekran (F)</button></div>
+<script>
+  const S = [...document.querySelectorAll(".slide")];
+  let i = Math.max(0, Math.min(S.length - 1, Number(location.hash.slice(1)) - 1 || 0));
+  const show = () => { S.forEach((s, k) => s.classList.toggle("on", k === i)); document.getElementById("pos").textContent = `${i + 1} / ${S.length}`; document.getElementById("notes").textContent = S[i].dataset.notes || ""; history.replaceState(null, "", "#" + (i + 1)); };
+  const go = (d) => { i = Math.max(0, Math.min(S.length - 1, i + d)); show(); };
+  document.addEventListener("keydown", (e) => {
+    if (["ArrowRight", "PageDown", " "].includes(e.key)) go(1);
+    if (["ArrowLeft", "PageUp"].includes(e.key)) go(-1);
+    if (e.key === "n" || e.key === "N") document.body.classList.toggle("shownotes");
+    if (e.key === "f" || e.key === "F") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  });
+  document.getElementById("prev").onclick = () => go(-1); document.getElementById("next").onclick = () => go(1);
+  document.getElementById("nt").onclick = () => document.body.classList.toggle("shownotes");
+  document.getElementById("fs").onclick = () => document.documentElement.requestFullscreen();
+  show();
+  const pl = (x) => String(x ?? "–").replace(".", ",");
+  const stats = () => Promise.all([fetch("/api/meta").then((r) => r.json()), fetch("/api/lancuchy").then((r) => r.json())]).then(([m, l]) => {
+    const p = m.panel, set = (id, v) => (document.getElementById(id).textContent = v);
+    set("s-firmy", p.firmy); set("s-realne", p.realne); set("s-zreal", p.zrealizowane); set("s-ocena", pl(p.sredniaOcena));
+    set("s-branze", m.branze.length); set("s-otwarte", p.otwarte); set("s-lan", l.length);
+  }).catch(() => {});
+  stats(); setInterval(stats, 5000);
+  fetch("/api/adres").then((r) => r.json()).then((ips) => {
+    const host = ips[0] && ["localhost", "127.0.0.1"].includes(location.hostname) ? `${ips[0]}:${location.port || 80}` : location.host;
+    const url = `http://${host}/app`;
+    document.getElementById("url").textContent = url;
+    // Kod QR z zewnętrznego generatora (wymaga internetu); gdy go nie ma, zostaje sam adres.
+    const img = document.getElementById("qr");
+    img.src = "https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=" + encodeURIComponent(url);
+    img.onerror = () => (img.style.display = "none");
+  }).catch(() => {});
+</script>
+</body>
+</html>
