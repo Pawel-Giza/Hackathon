@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Logowanie firmy – Kraśnik Razem</title>
+  <meta name="theme-color" content="#1f4e79">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/motion.css">
+  <script src="/motion.js"></script>
+  <script>(function(){var d=localStorage.getItem("kr-dark");if(d==="1"||(d===null&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")})()</script>
+  <style>
+    body.auth { min-height: 100vh; background: var(--bg); }
+    .authwrap { display: grid; grid-template-columns: minmax(380px, 1.05fr) minmax(420px, 1fr); min-height: 100vh; }
+
+    /* lewa strona: marka i żywa sieć */
+    .authside { position: relative; overflow: hidden; isolation: isolate; color: #fff; padding: 36px clamp(28px, 4vw, 64px);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 32px;
+      background: radial-gradient(120% 90% at 0% 0%, #2a6aa6 0%, #1f4e79 40%, #0b2239 100%); }
+    html.dark .authside { background: radial-gradient(120% 90% at 0% 0%, #1a446b 0%, #10263d 45%, #060d16 100%); }
+    .authside canvas.net { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; -webkit-mask-image: linear-gradient(160deg, rgba(0,0,0,.35), #000 60%); mask-image: linear-gradient(160deg, rgba(0,0,0,.35), #000 60%); }
+    .authside .grain { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+    .authside::after { content: ""; position: absolute; width: 46vw; height: 46vw; right: -16vw; bottom: -20vw; border-radius: 50%; z-index: 0;
+      background: radial-gradient(circle, rgba(54,211,154,.35), transparent 65%); filter: blur(60px); animation: aur2 20s ease-in-out infinite alternate; }
+    .authside > *:not(canvas):not(.grain) { position: relative; z-index: 2; }
+    .authside .logo { color: #fff; font-size: 20px; } .authside .logo b { color: #9fd3ff; }
+    .authside .kicker { display: inline-flex; align-items: center; gap: 10px; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 600;
+      color: rgba(255,255,255,.85); margin-bottom: 20px; padding: 6px 14px 6px 10px; border: 1px solid rgba(255,255,255,.22); border-radius: 999px; background: rgba(255,255,255,.06); }
+    .authside h1 { font-size: clamp(38px, 4.6vw, 68px); line-height: 1; letter-spacing: -.04em; font-weight: 800; margin: 0 0 18px; max-width: 11ch; }
+    .authside h1 em { font-style: normal; background: linear-gradient(100deg, #fff, #9fd3ff 45%, #6ff0b8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .authside .lead { font-size: 1.1rem; opacity: .9; max-width: 44ch; margin: 0; }
+    .facts { display: flex; gap: 10px; flex-wrap: wrap; margin: 28px 0 0; padding: 0; list-style: none; }
+    .facts li { padding: 12px 16px; border-radius: 14px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16);
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font-size: .82rem; color: rgba(255,255,255,.8); min-width: 120px; }
+    .facts b { display: block; font-size: 28px; line-height: 1.05; color: #fff; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+    .authside blockquote { margin: 0; padding: 18px 20px; border-radius: 16px; background: rgba(0,0,0,.18); border: 1px solid rgba(255,255,255,.12); max-width: 52ch; font-size: .95rem; }
+    .authside blockquote p { margin: 0 0 6px; font-size: 1.05rem; } .authside blockquote footer { font-size: .8rem; opacity: .7; }
+
+    /* prawa strona: karta logowania */
+    .authmain { display: grid; place-items: center; padding: 32px 20px; position: relative; }
+    .authtop { position: absolute; top: 18px; right: 20px; display: flex; gap: 8px; }
+    .authcard { width: min(440px, 100%); }
+    .stepper { display: flex; gap: 6px; margin-bottom: 28px; }
+    .stepper span { flex: 1; height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; position: relative; }
+    .stepper span::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--brand), var(--brand-2)); transform: scaleX(0); transform-origin: left; transition: transform .6s var(--ease-out); }
+    .stepper span.on::after { transform: scaleX(1); }
+    .stepper + .steplbl { margin: -18px 0 22px; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+    .authcard h2 { font-size: 2rem; letter-spacing: -.03em; margin: 0 0 6px; }
+    .authcard .sub { color: var(--muted); margin: 0 0 22px; } .authcard .sub b { white-space: nowrap; }
+    .pane { animation: paneIn .55s var(--ease-out) both; }
+    @keyframes paneIn { from { opacity: 0; transform: translateX(24px); } }
+    .pane.back { animation-name: paneBack; } @keyframes paneBack { from { opacity: 0; transform: translateX(-24px); } }
+
+    .field { position: relative; }
+    .field svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+    .field input { padding: 14px 14px 14px 44px; font-size: 1rem; border-radius: 12px; }
+    .results { list-style: none; margin: 8px 0 0; padding: 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); max-height: 288px; overflow: auto;
+      box-shadow: 0 18px 40px -24px rgba(var(--glow), .5); }
+    .results:empty { display: none; }
+    .results li { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; padding: 9px 10px; border-radius: 10px; cursor: pointer; }
+    .results li[aria-selected="true"], .results li:hover { background: var(--soft); }
+    .results .avatar { width: 40px; height: 40px; border-radius: 10px; font-size: 15px; }
+    .results b { display: block; font-size: .95rem; line-height: 1.3; } .results small { color: var(--muted); }
+    .results .chk { color: var(--ok); font-size: .8rem; font-weight: 600; }
+    .results mark { background: rgba(255,214,0,.35); color: inherit; border-radius: 3px; }
+    .picked { display: grid; grid-template-columns: 48px 1fr auto; gap: 14px; align-items: center; padding: 14px; border: 1px solid var(--brand-2); border-radius: 14px; background: var(--soft); margin-bottom: 18px; }
+    .picked .avatar { width: 48px; height: 48px; border-radius: 12px; }
+    .picked button { border: 0; background: none; color: var(--brand-2); font: inherit; font-weight: 600; cursor: pointer; }
+    .channels { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+    .channels label { display: grid; gap: 2px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer; transition: border-color .2s, background .2s, transform .3s var(--ease-spring); }
+    .channels label:has(input:checked) { border-color: var(--brand); background: var(--soft); }
+    .channels label:has(input:disabled) { opacity: .45; cursor: not-allowed; }
+    .channels label:active { transform: scale(.97); }
+    .channels input { position: absolute; opacity: 0; width: 0; }
+    .channels b { font-size: .95rem; } .channels small { color: var(--muted); font-size: .8rem; }
+    .btn.block { width: 100%; display: block; text-align: center; }
+    .btn[disabled] { opacity: .5; cursor: not-allowed; }
+    .or { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: .85rem; margin: 18px 0; }
+    .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+    .linkbtn { border: 0; background: none; padding: 0; font: inherit; color: var(--brand-2); font-weight: 600; cursor: pointer; }
+    .linkbtn[disabled] { color: var(--muted); cursor: default; font-weight: 500; }
+
+    .otp { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 4px 0 16px; }
+    .otp input { text-align: center; font-size: 1.7rem; font-weight: 700; padding: 12px 0; border-radius: 12px; border-width: 1.5px; caret-color: var(--brand); font-variant-numeric: tabular-nums; }
+    .otp input:not(:placeholder-shown) { border-color: var(--brand-2); background: var(--soft); animation: pop .3s var(--ease-spring); }
+    .otp.bad input { border-color: #c0392b; animation: shake .45s; }
+    .otp.good input { border-color: var(--ok); background: var(--ok-soft); }
+    @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+    .demo { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 12px 14px; border-radius: 12px; border: 1px dashed #e0a100; background: var(--warn-soft); font-size: .88rem; margin-bottom: 18px; }
+    .demo b { font-size: 1.1rem; letter-spacing: .18em; font-variant-numeric: tabular-nums; }
+    .err { color: #c0392b; font-size: .9rem; min-height: 1.4em; margin: -8px 0 10px; }
+    html.dark .err { color: #ff8f80; }
+    .meta { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: .88rem; color: var(--muted); margin-top: 14px; }
+
+    .done { text-align: center; padding: 20px 0; }
+    .done svg { width: 96px; height: 96px; margin-bottom: 14px; }
+    .done circle { stroke: var(--ok); stroke-width: 3; fill: var(--ok-soft); stroke-dasharray: 290; stroke-dashoffset: 290; animation: draw .7s var(--ease-out) forwards; }
+    .done path { stroke: var(--ok); stroke-width: 5; fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 60; stroke-dashoffset: 60; animation: draw .45s var(--ease-out) .55s forwards; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    .done .bar { height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; margin: 22px auto 0; max-width: 220px; }
+    .done .bar i { display: block; height: 100%; background: var(--ok); animation: grow 1.4s linear both; transform-origin: left; }
+    .foot2 { margin-top: 28px; font-size: .85rem; color: var(--muted); text-align: center; }
+
+    @media (max-width: 900px) {
+      .authwrap { grid-template-columns: 1fr; }
+      .authside { padding: 24px 20px 28px; gap: 18px; }
+      .authside h1 { font-size: 34px; margin-bottom: 10px; } .authside .lead { font-size: 1rem; }
+      .authside blockquote, .facts { display: none; }
+      .authmain { place-items: start center; padding: 28px 16px 40px; }
+      .authtop { position: static; justify-content: flex-end; margin-bottom: 8px; width: min(440px, 100%); }
+      .otp { gap: 6px; } .otp input { font-size: 1.4rem; padding: 10px 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { .pane, .otp input, .done circle, .done path { animation: none !important; stroke-dashoffset: 0 !important; } }
+  </style>
+</head>
+<body class="auth">
+  <a class="skip" href="#q">Przejdź do logowania</a>
+  <div class="authwrap">
+    <aside class="authside" data-net>
+      <a class="logo" href="/">Kraśnik <b>Razem</b></a>
+      <div>
+        <span class="kicker"><i class="dot-live" aria-hidden="true"></i>Strefa firm</span>
+        <h1>Wróć do <em>swoich zleceń</em></h1>
+        <p class="lead">Ogłoszenia, oferty, łańcuchy dostawców i opinie Twojej firmy w jednym miejscu. Bez hasła: logujesz się kodem z telefonu albo e-maila.</p>
+        <ul class="facts" id="facts"><li><b>–</b>firm w sieci</li><li><b>–</b>otwartych ogłoszeń</li><li><b>–</b>wykonanych zleceń</li></ul>
+      </div>
+      <blockquote><p>„12 opinii, z czego dwie wystawiła siostra.”</p><footer>Przedsiębiorca z Kraśnika. Dlatego u nas ocenę można wystawić tylko po wykonanym zleceniu.</footer></blockquote>
+    </aside>
+
+    <main class="authmain">
+      <div class="authtop"><button class="btn ghost sm" id="dark" type="button">Ciemny</button><a class="btn ghost sm" href="/">Strona główna</a></div>
+      <div class="authcard">
+        <div class="stepper" aria-hidden="true"><span class="on"></span><span></span><span></span></div>
+        <p class="steplbl" id="steplbl">Krok 1 z 3 · Twoja firma</p>
+        <div id="pane"></div>
+        <p class="foot2" id="infolinia"></p>
+      </div>
+    </main>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (s) { return document.querySelector(s); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var norm = function (s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ł/g, "l"); };
+  var init = function (n) { return String(n || "?").replace(/\(.*?\)|sp\.|z o\.o\.|s\.a\./gi, "").trim().split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join("").toUpperCase(); };
+  var api = function (path, body) {
+    return fetch("/api" + path, { method: body ? "POST" : "GET", headers: { "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined })
+      .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || "Błąd"); return d; }); });
+  };
+  var S = { firmy: [], firma: null, kanal: "sms", sel: -1, timer: null };
+  var pane = $("#pane");
+
+  function krok(n, back) {
+    document.querySelectorAll(".stepper span").forEach(function (s, i) { s.classList.toggle("on", i < n); });
+    $("#steplbl").textContent = "Krok " + n + " z 3 · " + ["Twoja firma", "Kod jednorazowy", "Gotowe"][n - 1];
+    pane.className = "pane" + (back ? " back" : ""); void pane.offsetWidth;
+  }
+
+  // ---------- krok 1: wybór firmy ----------
+  function krok1(back) {
+    krok(1, back);
+    var f = S.firma;
+    pane.innerHTML = f ? (
+      '<h2>Zaloguj się</h2><p class="sub">Wyślemy jednorazowy kod. Hasło nie jest potrzebne.</p>' +
+      '<div class="picked"><div class="avatar">' + esc(init(f.nazwa)) + '</div><div><b>' + esc(f.nazwa) + '</b><div class="small muted">' + esc(f.adres || f.miejscowosc || "") + '</div></div><button type="button" id="zmien">Zmień</button></div>' +
+      '<div class="channels" role="radiogroup" aria-label="Gdzie wysłać kod">' +
+        '<label><input type="radio" name="kanal" value="sms"' + (f.telefon ? "" : " disabled") + '><b>SMS</b><small>' + (f.telefon ? "na telefon firmy" : "brak telefonu w profilu") + '</small></label>' +
+        '<label><input type="radio" name="kanal" value="email"' + (f.email ? "" : " disabled") + '><b>E-mail</b><small>' + (f.email ? "na adres firmy" : "brak e-maila w profilu") + '</small></label></div>' +
+      '<button class="btn big block" id="wyslij">Wyślij kod <span class="arr" aria-hidden="true">→</span></button>'
+    ) : (
+      '<h2>Zaloguj się</h2><p class="sub">Znajdź swoją firmę: wpisz nazwę, NIP albo miejscowość.</p>' +
+      '<div class="field"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>' +
+      '<input id="q" type="search" autocomplete="off" placeholder="np. Dotmedia, 7151234567, Urzędów" role="combobox" aria-expanded="false" aria-controls="lista" aria-autocomplete="list" aria-label="Nazwa firmy, NIP albo miejscowość"></div>' +
+      '<ul class="results" id="lista" role="listbox" aria-label="Pasujące firmy"></ul>' +
+      '<div class="or">nie ma Cię na liście?</div><a class="btn ghost block" href="/app?dolacz=1">Dołącz firmę do sieci</a>'
+    );
+    if (f) {
+      var radios = pane.querySelectorAll("input[name=kanal]");
+      var first = [].slice.call(radios).find(function (r) { return !r.disabled && (r.value === S.kanal || true); });
+      var want = [].slice.call(radios).find(function (r) { return !r.disabled && r.value === S.kanal; }) || first;
+      if (want) { want.checked = true; S.kanal = want.value; }
+      radios.forEach(function (r) { r.onchange = function () { S.kanal = r.value; }; });
+      $("#zmien").onclick = function () { S.firma = null; krok1(true); };
+      $("#wyslij").onclick = wyslij;
+      $("#wyslij").focus();
+    } else {
+      var q = $("#q"); q.oninput = szukaj; q.onkeydown = klawisze; q.focus(); szukaj();
+    }
+  }
+  function szukaj() {
+    var q = $("#q"), s = norm(q.value.trim()), cyfry = q.value.replace(/\D/g, "");
+    var list = !s ? S.firmy.filter(function (f) { return f.realna; }).slice(0, 5) : S.firmy.filter(function (f) {
+      return norm([f.nazwa, f.miejscowosc, f.adres].join(" ")).indexOf(s) > -1 || (cyfry.length >= 3 && (String(f.nip || "") + " " + String(f.regon || "")).replace(/\D/g, "").indexOf(cyfry) > -1);
+    }).slice(0, 7);
+    S.lista = list; S.sel = list.length ? 0 : -1;
+    var hl = function (t) { if (!s) return esc(t); var n = norm(t), i = n.indexOf(s); return i < 0 ? esc(t) : esc(t.slice(0, i)) + "<mark>" + esc(t.slice(i, i + s.length)) + "</mark>" + esc(t.slice(i + s.length)); };
+    $("#lista").innerHTML = list.map(function (f, i) {
+      return '<li role="option" id="o' + i + '" aria-selected="' + (i === S.sel) + '" data-i="' + i + '"><div class="avatar">' + esc(init(f.nazwa)) + '</div><div><b>' + hl(f.nazwa) + '</b><small>' + esc(f.miejscowosc || "") + (f.nip ? " · NIP " + esc(f.nip) : "") + '</small></div>' + (f.zweryfikowana ? '<span class="chk">✓ zweryfikowana</span>' : "<span></span>") + "</li>";
+    }).join("") || (s ? '<li aria-disabled="true" style="cursor:default;grid-template-columns:1fr"><small>Nie znaleźliśmy firmy „' + esc(q.value) + '”. Sprawdź pisownię albo dołącz firmę poniżej.</small></li>' : "");
+    q.setAttribute("aria-expanded", String(list.length > 0));
+    q.setAttribute("aria-activedescendant", S.sel > -1 ? "o" + S.sel : "");
+    $("#lista").querySelectorAll("li[data-i]").forEach(function (li) { li.onclick = function () { wybierz(S.lista[+li.dataset.i]); }; });
+  }
+  function klawisze(e) {
+    if (!S.lista || !S.lista.length) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault(); S.sel = (S.sel + (e.key === "ArrowDown" ? 1 : -1) + S.lista.length) % S.lista.length;
+      $("#lista").querySelectorAll("li[data-i]").forEach(function (li, i) { li.setAttribute("aria-selected", String(i === S.sel)); if (i === S.sel) li.scrollIntoView({ block: "nearest" }); });
+      $("#q").setAttribute("aria-activedescendant", "o" + S.sel);
+    } else if (e.key === "Enter" && S.sel > -1) { e.preventDefault(); wybierz(S.lista[S.sel]); }
+  }
+  function wybierz(f) { S.firma = f; S.kanal = f.telefon ? "sms" : "email"; krok1(); }
+
+  // ---------- krok 2: kod ----------
+  function wyslij() {
+    var b = $("#wyslij"); b.disabled = true; b.innerHTML = "Wysyłam…";
+    api("/logowanie/kod", { firmaId: S.firma.id, kanal: S.kanal }).then(krok2).catch(function (e) { b.disabled = false; b.textContent = "Wyślij kod"; alert(e.message); });
+  }
+  function krok2(r) {
+    krok(2);
+    var gdzie = r.kanal === "sms" ? "SMS-em na numer <b>" + esc(r.dokad) + "</b>" : r.kanal === "email" ? "e-mailem na <b>" + esc(r.dokad) + "</b>" : "";
+    pane.innerHTML = '<h2>Wpisz kod</h2><p class="sub">' + (gdzie ? "Wysłaliśmy 6-cyfrowy kod " + gdzie + "." : "Ta firma nie ma jeszcze telefonu ani e-maila w profilu.") + ' Kod jest ważny ' + r.waznyMin + ' minut.</p>' +
+      '<div class="otp" id="otp" role="group" aria-label="Kod jednorazowy">' + [0, 1, 2, 3, 4, 5].map(function (i) {
+        return '<input inputmode="numeric" pattern="[0-9]*" maxlength="1" placeholder=" " aria-label="Cyfra ' + (i + 1) + '"' + (i === 0 ? ' autocomplete="one-time-code"' : "") + ">";
+      }).join("") + "</div>" +
+      '<p class="err" id="err" role="alert"></p>' +
+      '<div class="demo"><span>Tryb demonstracyjny: SMS-ów i e-maili jeszcze nie wysyłamy. Twój kod:</span><b>' + esc(r.demoKod) + '</b><button class="linkbtn" type="button" id="wpisz">Wpisz za mnie</button></div>' +
+      '<button class="btn big block" id="zaloguj" disabled>Zaloguj <span class="arr" aria-hidden="true">→</span></button>' +
+      '<div class="meta"><button class="linkbtn" type="button" id="wroc">← Inna firma</button><span>Nie doszedł? <button class="linkbtn" type="button" id="ponow" disabled></button></span></div>';
+    var ins = [].slice.call(pane.querySelectorAll(".otp input")), otp = $("#otp");
+    var kod = function () { return ins.map(function (i) { return i.value; }).join(""); };
+    var odswiez = function () { otp.classList.remove("bad"); $("#err").textContent = ""; $("#zaloguj").disabled = kod().length !== 6; if (kod().length === 6) sprawdz(); };
+    var wklej = function (txt, od) { var c = String(txt).replace(/\D/g, "").split(""); for (var j = od; j < 6 && c.length; j++) ins[j].value = c.shift(); (ins[Math.min(5, od + String(txt).replace(/\D/g, "").length)] || ins[5]).focus(); odswiez(); };
+    ins.forEach(function (inp, i) {
+      inp.oninput = function () { var v = inp.value.replace(/\D/g, ""); if (v.length > 1) return wklej(v, i); inp.value = v; if (v && i < 5) ins[i + 1].focus(); odswiez(); };
+      inp.onkeydown = function (e) {
+        if (e.key === "Backspace" && !inp.value && i > 0) { ins[i - 1].value = ""; ins[i - 1].focus(); e.preventDefault(); odswiez(); }
+        if (e.key === "ArrowLeft" && i > 0) ins[i - 1].focus(); if (e.key === "ArrowRight" && i < 5) ins[i + 1].focus();
+      };
+      inp.onpaste = function (e) { e.preventDefault(); wklej((e.clipboardData || window.clipboardData).getData("text"), i); };
+      inp.onfocus = function () { inp.select(); };
+    });
+    ins[0].focus();
+    $("#wpisz").onclick = function () { var c = String(r.demoKod); ins.forEach(function (inp, i) { setTimeout(function () { inp.value = c[i]; if (i === 5) odswiez(); }, i * 90); }); };
+    $("#zaloguj").onclick = sprawdz;
+    $("#wroc").onclick = function () { clearInterval(S.timer); krok1(true); };
+    var t = 30, p = $("#ponow");
+    var tik = function () { p.disabled = t > 0; p.textContent = t > 0 ? "Wyślij ponownie za " + t + " s" : "Wyślij ponownie"; t--; if (t < -1) clearInterval(S.timer); };
+    clearInterval(S.timer); tik(); S.timer = setInterval(tik, 1000);
+    p.onclick = function () { clearInterval(S.timer); api("/logowanie/kod", { firmaId: S.firma.id, kanal: S.kanal }).then(krok2); };
+    var busy = false;
+    function sprawdz() {
+      if (busy || kod().length !== 6) return; busy = true;
+      api("/logowanie/sprawdz", { firmaId: S.firma.id, kod: kod() }).then(function (res) {
+        otp.classList.add("good"); clearInterval(S.timer); setTimeout(function () { krok3(res.firma); }, 350);
+      }).catch(function (e) {
+        busy = false; otp.classList.remove("bad"); void otp.offsetWidth; otp.classList.add("bad"); $("#err").textContent = e.message;
+        if (/wygasł|Za dużo/.test(e.message)) { ins.forEach(function (i) { i.disabled = true; }); } else { ins.forEach(function (i) { i.value = ""; }); ins[0].focus(); $("#zaloguj").disabled = true; }
+      });
+    }
+  }
+
+  // ---------- krok 3: gotowe ----------
+  function krok3(f) {
+    krok(3);
+    localStorage.setItem("kr-me", f.id);
+    pane.innerHTML = '<div class="done" role="status"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><path d="M30 52l13 13 27-29"/></svg>' +
+      "<h2>Witaj, " + esc(f.nazwa) + '</h2><p class="sub">Przenosimy Cię do aplikacji…</p><div class="bar"><i></i></div>' +
+      '<p style="margin-top:18px"><a href="/app" class="linkbtn">Przejdź teraz</a></p></div>';
+    setTimeout(function () { location.href = "/app"; }, 1500);
+  }
+
+  // ---------- start ----------
+  document.getElementById("dark").onclick = function () { var on = document.documentElement.classList.toggle("dark"); localStorage.setItem("kr-dark", on ? "1" : "0"); };
+  api("/meta").then(function (m) {
+    var b = document.querySelectorAll("#facts b"), v = [m.panel.firmy, m.panel.otwarte, m.panel.zrealizowane];
+    b.forEach(function (el, i) { el.textContent = v[i]; });
+    if (m.kontakt) $("#infolinia").innerHTML = "Wolisz przez telefon? Infolinia <a href=\"tel:" + esc(m.kontakt.telefon.replace(/\s/g, "")) + "\">" + esc(m.kontakt.telefon) + "</a>, " + esc(m.kontakt.godziny) + (m.kontakt.przyklad ? " <span class='muted'>(numer przykładowy)</span>" : "");
+  }).catch(function () {});
+  krok1();
+  api("/firmy").then(function (list) {
+    S.firmy = list;
+    var pre = new URLSearchParams(location.search).get("firma");
+    var f = pre && list.find(function (x) { return x.id === pre; });
+    if (f) wybierz(f); else if ($("#q")) szukaj();
+  }).catch(function () { pane.insertAdjacentHTML("beforeend", '<p class="err">Nie można połączyć z serwerem.</p>'); });
+})();
+</script>
+</body>
+</html>

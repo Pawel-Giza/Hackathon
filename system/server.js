@@ -408,6 +408,31 @@ export function createApp(db) {
     return { punkty, odcinki, przewoznik: przewoznicy.join(", ") || null,
       razem: { km: Math.round(ok.reduce((s, o) => s + o.km, 0) * 10) / 10, min: ok.reduce((s, o) => s + o.min, 0) }, opis: opisTrasy(odcinki) };
   });
+  // Logowanie firmy kodem jednorazowym (SMS albo e-mail). Tryb demonstracyjny: nic nie wysyłamy,
+  // kod wraca w odpowiedzi i pokazuje się na ekranie. Kod ważny 5 minut, najwyżej 5 prób.
+  const kody = new Map();
+  const maskuj = (s, typ) => {
+    if (!s) return null;
+    if (typ === "email") { const [u, d] = String(s).split("@"); return d ? `${u[0]}•••@${d}` : null; }
+    const cyfry = String(s).replace(/\D/g, ""); return cyfry.length >= 3 ? `••• ••• ${cyfry.slice(-3)}` : null;
+  };
+  on("POST", "/api/logowanie/kod", (q, p, b) => {
+    const f = firmRow.get(String(b.firmaId || "")) || fail(404, "Nie ma takiej firmy");
+    const kanal = b.kanal === "email" && f.email ? "email" : f.telefon ? "sms" : f.email ? "email" : "demo";
+    const kod = String(Math.floor(100000 + Math.random() * 900000));
+    kody.set(f.id, { kod, wazny: Date.now() + 5 * 60e3, proby: 0 });
+    return { kanal, dokad: kanal === "sms" ? maskuj(f.telefon) : kanal === "email" ? maskuj(f.email, "email") : null,
+      maSms: !!f.telefon, maEmail: !!f.email, demoKod: kod, waznyMin: 5 };
+  });
+  on("POST", "/api/logowanie/sprawdz", (q, p, b) => {
+    const id = String(b.firmaId || ""), k = kody.get(id);
+    if (!k || Date.now() > k.wazny) fail(410, "Kod wygasł. Wyślij nowy.");
+    if (++k.proby > 5) { kody.delete(id); fail(429, "Za dużo prób. Wyślij nowy kod."); }
+    if (String(b.kod || "").replace(/\D/g, "") !== k.kod) fail(401, `Zły kod. Zostało prób: ${5 - k.proby}.`);
+    kody.delete(id);
+    return { ok: true, firma: short(id) };
+  });
+
   on("GET", "/api/trasa", async (q) => {
     const z = String(q.z || "").trim(), d = String(q.do || "").trim();
     if (!z || !d) fail(400, "Podaj oba adresy: skąd i dokąd");
@@ -603,7 +628,7 @@ export function createApp(db) {
         fail(404, "Nie ma takiego adresu");
       }
       if (req.method === "OPTIONS") { res.writeHead(204, { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type,x-firma" }); return res.end(); }
-      const page = { "/": "index.html", "/app": "app.html", "/app/": "app.html", "/regulamin": "regulamin.html", "/prezentacja": "prezentacja.html", "/telefon": "telefon.html" }[url.pathname];
+      const page = { "/": "index.html", "/app": "app.html", "/app/": "app.html", "/regulamin": "regulamin.html", "/prezentacja": "prezentacja.html", "/telefon": "telefon.html", "/logowanie": "logowanie.html" }[url.pathname];
       const path = normalize(join(PUB, page || decodeURIComponent(url.pathname)));
       if (!path.startsWith(PUB)) fail(403, "Brak dostępu");
       const data = await readFile(path).catch(() => readFile(join(PUB, "index.html")));

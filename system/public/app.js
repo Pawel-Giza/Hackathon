@@ -77,16 +77,18 @@ async function init() {
   foot(); if (!new URLSearchParams(location.search).has("bezlive")) setTimeout(live, 1500);
   window.addEventListener("hashchange", route);
   route();
+  if (new URLSearchParams(location.search).has("dolacz")) formFirma();
 }
 async function loadFirmy() {
   S.firmy = await api("/firmy");
   if (!S.firmy.some((f) => f.id === S.me)) S.me = S.firmy.some((f) => f.id === "firma-x") ? "firma-x" : S.firmy[0]?.id;
   localStorage.setItem("kr-me", S.me);
   $("#as").innerHTML = S.firmy.map((f) => `<option value="${f.id}" ${f.id === S.me ? "selected" : ""}>${esc(f.nazwa)}</option>`).join("")
-    + `<option value="__new">+ Dołącz nową firmę…</option>`;
+    + `<option value="__new">+ Dołącz nową firmę…</option><option value="__login">↪ Zaloguj się jako inna firma…</option>`;
 }
 $("#as").addEventListener("change", (e) => {
   if (e.target.value === "__new") { e.target.value = S.me; return formFirma(); }
+  if (e.target.value === "__login") { e.target.value = S.me; location.href = "/logowanie"; return; }
   S.me = e.target.value; localStorage.setItem("kr-me", S.me); live(); toast(`Konto firmy: ${me().nazwa}`); route();
 });
 

@@ -37,6 +37,11 @@
 
   ready(function () {
     if (document.body.classList.contains("landing")) landing();
+    // dowolny panel z atrybutem data-net dostaje żywą sieć firm w tle (np. strona logowania)
+    $$("[data-net]").forEach(function (el) {
+      el.insertAdjacentHTML("afterbegin", '<canvas class="net" aria-hidden="true"></canvas><div class="grain" aria-hidden="true"></div>');
+      if (!reduce) net(el, el.querySelector("canvas.net"));
+    });
     var app = document.getElementById("app");
     if (app && !reduce) appEnter(app);
   });
