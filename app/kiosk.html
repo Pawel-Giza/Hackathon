@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0B1510">
+  <title>Eko-stacja PSZOK · kiosk</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%233CCB86'/%3E%3Cpath d='M9 19c0-6 5-10 14-10-1 9-5 14-11 14-1.6 0-3-.6-3-4z' fill='%23062615'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/app.css">
+</head>
+<body style="background:#0B1510">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path fill="currentColor" d="M5 15.5C5 8.5 10.5 4 21 4c-1 10-6 16-13 16-1.9 0-3-1.4-3-4.5Zm2.3 4.6C9 15.5 12 12 16.5 9.5 12 11 8.8 14 6.6 18.4l.7 1.7Z"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  </svg>
+
+  <main class="view-kiosk">
+    <header class="kiosk-top">
+      <div class="brand">
+        <span class="brand-mark"><svg><use href="#i-leaf"/></svg></span>
+        <span>Eko-stacja PSZOK<small>Kraśnik Razem</small></span>
+      </div>
+      <div class="steps" aria-label="Etapy">
+        <div class="step" data-step="card"><span class="n">1</span><span class="lbl">Karta</span></div>
+        <div class="step" data-step="object"><span class="n">2</span><span class="lbl">Odpad</span></div>
+        <div class="step" data-step="ready"><span class="n">3</span><span class="lbl">Zatwierdź</span></div>
+      </div>
+      <div class="conn" id="conn"><span class="dot"></span><span id="conn-t">łączenie…</span></div>
+    </header>
+
+    <div class="kiosk-main">
+      <section class="cam" aria-label="Podgląd kamery">
+        <img id="cam-img" alt="Obraz z kamery nad blatem" hidden>
+        <div class="placeholder" id="cam-ph">
+          <div class="ic">📷</div>
+          <p id="cam-ph-t">Czekam na obraz ze stacji…</p>
+        </div>
+        <div class="overlay">
+          <span class="chip" id="chip-depth" hidden>Głębia: aktywna</span>
+          <span class="chip" id="chip-msg" hidden></span>
+        </div>
+      </section>
+
+      <section class="side">
+        <div class="banner" id="manual-banner" hidden>Tryb ręczny: stacja nie jest połączona. Wybierz kartę i materiał palcem.</div>
+        <div class="card-line" id="card-line">
+          <span id="card-lbl">Karta mieszkańca</span>
+          <span style="display:flex;gap:8px;align-items:center">
+            <b id="card-v">—</b>
+            <select class="input" id="card-sel" style="min-height:40px;width:auto;background:#1A2E24;border-color:rgba(255,255,255,.1)" hidden aria-label="Karta"></select>
+          </span>
+        </div>
+        <div class="result" id="result"></div>
+        <div>
+          <div class="muted" style="font-size:13px;margin:0 0 8px;color:#9DB3A8" id="mat-hint">Korekta materiału: dotknij, jeśli AI się pomyliło</div>
+          <div class="mat-grid" id="mats"></div>
+        </div>
+        <div class="actions">
+          <button class="btn confirm" id="confirm" disabled><svg><use href="#i-check"/></svg>Zatwierdź</button>
+          <button class="btn ghost lg" id="demo-card">Karta demo</button>
+          <button class="btn ghost lg" id="reset" aria-label="Reset stacji"><svg><use href="#i-reset"/></svg></button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="celebrate" id="celebrate" role="alert" aria-live="assertive">
+    <div class="confetti" id="confetti"></div>
+    <div>
+      <div class="icon">♻️</div>
+      <div class="big" id="cel-pts">+5 pkt</div>
+      <div class="what" id="cel-what"></div>
+      <div class="bal" id="cel-bal"></div>
+    </div>
+    <div class="hint">Dziękujemy! Punkty są już w telefonie.</div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/seed.js"></script>
+  <script src="assets/vendor/qrcode.js"></script>
+  <script src="assets/api.js"></script>
+  <script src="assets/kiosk.js"></script>
+</body>
+</html>

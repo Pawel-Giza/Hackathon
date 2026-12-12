@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#17734A">
+  <title>Kraśnik Razem</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2317734A'/%3E%3Cpath d='M9 19c0-6 5-10 14-10-1 9-5 14-11 14-1.6 0-3-.6-3-4z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path fill="currentColor" d="M5 15.5C5 8.5 10.5 4 21 4c-1 10-6 16-13 16-1.9 0-3-1.4-3-4.5Zm2.3 4.6C9 15.5 12 12 16.5 9.5 12 11 8.8 14 6.6 18.4l.7 1.7Z"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2m4 0v2m-6 4h6m-3-3v3"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-1-3-5-4-5-1.5S10 7 12 7Zm0 0c1-3 5-4 5-1.5S14 7 12 7Z"/></symbol>
+    <symbol id="i-store" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 10v10h16V10M3 10l2-6h14l2 6c0 1.7-1.3 3-3 3s-3-1.3-3-3c0 1.7-1.3 3-3 3s-3-1.3-3-3c0 1.7-1.3 3-3 3s-3-1.3-3-3ZM10 20v-5h4v5"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
+  </svg>
+
+  <!-- ============================================================ TELEFON MIESZKAŃCA -->
+  <main class="view-phone" data-view="phone" hidden>
+    <header class="phone-top">
+      <div class="brand">
+        <span class="brand-mark"><svg><use href="#i-leaf"/></svg></span>
+        <span>Kraśnik Razem<small>karta mieszkańca</small></span>
+      </div>
+      <span class="pts-pill" id="p-pill"><span id="p-pill-v">0</span><small>pkt</small></span>
+    </header>
+
+    <section data-tab="card">
+      <div class="res-card">
+        <div class="row">
+          <div><div class="who">Mieszkaniec</div><div class="name" id="p-name">…</div></div>
+          <div class="balance"><b id="p-points">0</b><span>punktów</span></div>
+        </div>
+        <div class="qr-wrap" id="p-qr"></div>
+        <div class="card-no" id="p-cardno"></div>
+        <div class="card-hint">Pokaż kod przy Eko-stacji PSZOK lub w kasie partnera</div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat"><b id="p-kg">0</b><span>oddane odpady</span></div>
+        <div class="stat"><b id="p-deposits">0</b><span>wizyt w stacji</span></div>
+        <div class="stat"><b id="p-local">0</b><span>zakupy lokalne</span></div>
+      </div>
+
+      <div class="section-h"><h2>Historia</h2><span class="pill green"><span class="live-dot"></span>na żywo</span></div>
+      <div class="list" id="p-history"></div>
+    </section>
+
+    <section data-tab="rewards" hidden>
+      <div class="section-h"><h2>Nagrody</h2><span class="pill amber" id="p-rew-bal"></span></div>
+      <p class="muted" style="margin:-4px 0 14px;font-size:14px">Pokaż kartę w kasie partnera, a sprzedawca wymieni punkty na nagrodę.</p>
+      <div class="list" id="p-rewards"></div>
+    </section>
+
+    <section data-tab="partners" hidden>
+      <div class="section-h"><h2>Partnerzy lokalni</h2></div>
+      <p class="muted" style="margin:-4px 0 14px;font-size:14px">Za zakupy u lokalnych firm dostajesz punkty, często podwójne. Pieniądze zostają w Kraśniku.</p>
+      <div class="list" id="p-partners"></div>
+      <div class="section-h"><h2>Punkty za odpady</h2></div>
+      <div class="list" id="p-materials"></div>
+    </section>
+
+    <div class="card-switch">
+      Karta demo:
+      <select id="p-switch" aria-label="Zmień kartę demo"></select>
+    </div>
+
+    <nav class="tabbar" role="tablist" aria-label="Sekcje">
+      <button role="tab" data-go="card" aria-selected="true"><svg><use href="#i-card"/></svg>Karta</button>
+      <button role="tab" data-go="rewards" aria-selected="false"><svg><use href="#i-gift"/></svg>Nagrody</button>
+      <button role="tab" data-go="partners" aria-selected="false"><svg><use href="#i-store"/></svg>Partnerzy</button>
+    </nav>
+  </main>
+
+  <!-- ============================================================ PANEL MIASTA -->
+  <main class="view-city" data-view="city" hidden>
+    <header class="city-top">
+      <div class="brand">
+        <span class="brand-mark"><svg><use href="#i-leaf"/></svg></span>
+        <span>Kraśnik Razem: panel miasta<small>Eko-stacja PSZOK · program lokalnych korzyści</small></span>
+      </div>
+      <div class="city-clock"><span class="pill green" style="background:rgba(60,203,134,.15);color:#7FE3B0"><span class="live-dot"></span>NA ŻYWO</span><b id="c-clock">--:--</b></div>
+    </header>
+
+    <section class="kpis">
+      <div class="kpi hero" id="k-kg"><div class="lbl">Zebrane odpady</div><div class="val"><span data-v>0</span><small>kg</small></div><div class="sub" data-sub></div></div>
+      <div class="kpi" id="k-dep"><div class="lbl">Oddania w stacji</div><div class="val"><span data-v>0</span></div><div class="sub" data-sub>mieszkańców z kartą</div></div>
+      <div class="kpi" id="k-co2"><div class="lbl">Uniknięte CO₂</div><div class="val"><span data-v>0</span><small>kg</small></div><div class="sub">szacunek wg materiału</div></div>
+      <div class="kpi" id="k-zl"><div class="lbl">Zostało w mieście</div><div class="val"><span data-v>0</span><small>zł</small></div><div class="sub" data-sub>zakupy u partnerów</div></div>
+    </section>
+
+    <section class="city-main">
+      <div class="panel">
+        <h2>Odpady według materiału</h2>
+        <p class="desc">Rozpoznanie: kamera + AI na Jetsonie. Masa: szacunek z kamery głębi.</p>
+        <div class="bars" id="c-bars"></div>
+        <div class="goal">
+          <div class="goal-head"><span>Poziom recyklingu w gminie</span><b id="c-rate">0%</b></div>
+          <div class="goal-track"><div class="goal-fill" id="c-rate-fill"></div><div class="goal-mark" id="c-goal-mark"></div></div>
+          <div class="sub">Wymagany poziom na 2026 r.: 56%. Wartość bazowa: dane przykładowe do demo.</div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Na żywo</h2>
+        <p class="desc">Każde oddanie odpadu i każdy lokalny zakup.</p>
+        <div class="feed" id="c-feed"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================================================ KASA PARTNERA -->
+  <main class="view-firm" data-view="firm" hidden>
+    <header class="firm-top">
+      <div class="brand">
+        <span class="brand-mark"><svg><use href="#i-store"/></svg></span>
+        <span>Kasa partnera<small>Kraśnik Razem: punkty za lokalne zakupy</small></span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <select class="input" id="f-partner" aria-label="Partner"></select>
+        <button class="btn ghost" id="f-reset" title="Przywróć stan początkowy demo"><svg><use href="#i-reset"/></svg>Reset demo</button>
+      </div>
+    </header>
+
+    <div class="firm-grid">
+      <div style="display:grid;gap:18px">
+        <section class="card">
+          <h2>Nalicz punkty za zakup</h2>
+          <p class="desc" id="f-rule"></p>
+          <div class="field">
+            <label for="f-card">Numer karty mieszkańca</label>
+            <div style="display:flex;gap:8px">
+              <input class="input" id="f-card" list="f-cards" placeholder="KR-0000-0000" autocomplete="off" spellcheck="false" style="font-family:var(--mono);letter-spacing:.05em">
+              <button class="btn ghost" id="f-demo" type="button">Karta demo</button>
+            </div>
+            <datalist id="f-cards"></datalist>
+          </div>
+          <div class="cust" id="f-cust"><span class="muted">Wpisz lub zeskanuj numer karty</span></div>
+
+          <div class="amount-display"><span class="muted">Kwota zakupu</span><b><span id="f-amount">0</span> zł</b></div>
+          <div class="keypad" id="f-keypad">
+            <button>1</button><button>2</button><button>3</button>
+            <button>4</button><button>5</button><button>6</button>
+            <button>7</button><button>8</button><button>9</button>
+            <button data-k=",">,</button><button>0</button><button data-k="del" aria-label="Usuń cyfrę">⌫</button>
+          </div>
+          <div class="earn-preview"><span id="f-earn-lbl">Mieszkaniec otrzyma</span><b id="f-earn">0 pkt</b></div>
+          <button class="btn lg block" id="f-submit" disabled><svg><use href="#i-plus"/></svg>Nalicz punkty</button>
+        </section>
+
+        <section class="card">
+          <h2>Wymiana punktów na nagrodę</h2>
+          <p class="desc">Nagrody tego partnera. Najpierw wybierz kartę powyżej.</p>
+          <div class="list" id="f-rewards"></div>
+        </section>
+      </div>
+
+      <section class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <div><h2>Giełda współpracy firm</h2><p class="desc" style="margin:0">Potrzeby i oferty lokalnych firm. Nie katalog, tylko konkretne okazje.</p></div>
+          <div class="seg" role="tablist" id="f-filter">
+            <button role="tab" data-f="all" aria-selected="true">Wszystkie</button>
+            <button role="tab" data-f="need" aria-selected="false">Potrzeby</button>
+            <button role="tab" data-f="offer" aria-selected="false">Oferty</button>
+          </div>
+        </div>
+        <div class="board-list" id="f-board" style="margin-top:14px"></div>
+        <form class="board-form" id="f-board-form">
+          <div class="seg" role="radiogroup" id="f-kind">
+            <button type="button" role="radio" data-k="need" aria-selected="true">Szukam</button>
+            <button type="button" role="radio" data-k="offer" aria-selected="false">Oferuję</button>
+          </div>
+          <textarea class="input" id="f-text" maxlength="280" placeholder="np. Szukamy podwykonawcy spawania na 2 tygodnie" required></textarea>
+          <button class="btn" type="submit"><svg><use href="#i-plus"/></svg>Dodaj ogłoszenie jako wybrany partner</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <div class="celebrate" id="celebrate" role="alert" aria-live="assertive">
+    <div class="confetti" id="confetti"></div>
+    <div>
+      <div class="icon" id="cel-icon">♻️</div>
+      <div class="big" id="cel-pts">+5 pkt</div>
+      <div class="what" id="cel-what"></div>
+      <div class="bal" id="cel-bal"></div>
+    </div>
+    <div class="hint">Dotknij, aby zamknąć</div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="mode-badge" id="mode-badge"></div>
+
+  <script src="assets/seed.js"></script>
+  <script src="assets/vendor/qrcode.js"></script>
+  <script src="assets/api.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
