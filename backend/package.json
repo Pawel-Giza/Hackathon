@@ -1,0 +1,12 @@
+{
+  "name": "krasnik-razem-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Backend giełdy współpracy Kraśnik Razem (KRAS/HACK 2026)",
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node smoke.mjs"
+  }
+}
