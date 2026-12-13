@@ -30,6 +30,11 @@
     else document.documentElement.requestFullscreen().catch(() => {});
   }
 
+  /* prawdziwa aplikacja Obsidian z vaultem hackathon-krasnik (obsidian://) */
+  function openObsidian() {
+    const a = document.createElement('a'); a.href = 'obsidian://open?vault=' + encodeURIComponent(OB_VAULT); a.click();
+  }
+  const OB_VAULT = 'hackathon-krasnik';
   function onKey(e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName)) return;
@@ -41,7 +46,7 @@
       '1': () => go('intro'), '2': () => go('work'), '3': () => go('demo'),
       f: fullscreen, F: fullscreen,
       g: () => { go('work'); pane('gh'); }, G: () => { go('work'); pane('gh'); },
-      o: () => { go('work'); pane('ob'); }, O: () => { go('work'); pane('ob'); },
+      o: openObsidian, O: openObsidian,
       h: () => { $('#help').hidden = !$('#help').hidden; }, '?': () => { $('#help').hidden = !$('#help').hidden; },
       Escape: () => { $('#help').hidden = true; if (scene === 'work' && B.dataset.pane === 'ob' && B.dataset.ob === 'note') obGraph(); },
     };
@@ -301,7 +306,7 @@
     if (scene !== 'demo') { frame.blur(); window.focus(); }   // strona w tle nie zabiera klawiatury planszy
     try {
       frame.contentWindow.addEventListener('keydown', e => {
-        if (e.key === 'ArrowLeft' || e.key === 'PageUp' || (e.ctrlKey && e.key === 'Home')) { e.preventDefault(); e.stopPropagation(); go('work'); window.focus(); }
+        if (e.key === 'Backspace' || e.key === 'PageUp' || (e.ctrlKey && e.key === 'Home')) { e.preventDefault(); e.stopPropagation(); go('work'); window.focus(); }
       }, true);
     } catch (_) { /* inna domena (otwarte z pliku): brak skrótu powrotu */ }
   });
@@ -332,6 +337,7 @@
     const d = document.createElement('pre'); d.style.cssText = 'position:fixed;z-index:99;left:8px;top:8px;background:#b3261e;color:#fff;padding:8px;font:12px monospace;max-width:90vw;white-space:pre-wrap';
     d.textContent = e.message + ' @ ' + e.filename + ':' + e.lineno; document.body.appendChild(d);
   });
+  $('#openOb').addEventListener('click', openObsidian);
   ghRender();
   obRender();
   /* #work-gh, #work-ob, #work-ob/Nazwa notatki, #demo */

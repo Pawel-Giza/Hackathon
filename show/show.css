@@ -43,7 +43,9 @@ body[data-scene="intro"] #intro h1 { animation-delay: .15s; } body[data-scene="i
 .switch button:hover { color: #e9f1ec; }
 body[data-pane="gh"] .switch [data-pane="gh"], body[data-pane="ob"] .switch [data-pane="ob"] { background: #1b2520; color: #fff; }
 body[data-pane="ob"] .switch [data-pane="ob"] svg { fill: #a882ff; }
-.switch-hint { margin-left: auto; font-size: 13px; color: #6d7d76; }
+.switch-app { margin-left: auto; height: 32px !important; font-size: 13.5px !important; border: 1px solid #a882ff66; color: #cbb8ff !important; }
+.switch-app:hover { background: #a882ff22; }
+.switch-hint { margin-left: 14px; font-size: 13px; color: #6d7d76; }
 .panes { position: relative; flex: 1; min-height: 0; }
 .pane { position: absolute; inset: 0; transition: opacity .35s var(--ease), transform .45s var(--ease); }
 body[data-pane="gh"] #ob, body[data-pane="ob"] #gh { opacity: 0; pointer-events: none; }
