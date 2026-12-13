@@ -1,0 +1,196 @@
+/* Responsywność: Windows / macOS / Linux / Android / iOS, telefony i tablety.
+   Ładowany po styles.css i nadpisuje tylko to, co trzeba. */
+
+/* --- wszystkie systemy --- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+img,svg,video,canvas{max-width:100%}
+.mnav,.tabbar,.navShade{display:none}
+.shell,.land{min-height:100vh;min-height:100dvh}
+.side{height:100vh;height:100dvh}
+table{max-width:100%}
+@supports (-webkit-touch-callout:none){ /* iOS Safari: brak zoomu przy wejściu w pole */
+  input,select,textarea{font-size:16px!important}
+}
+@media (hover:none){ /* ekrany dotykowe: większe cele */
+  .btn,.seg button,.chip,.iconbtn{min-height:42px}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* elementy siatek nie mogą rozpychać kolumn */
+.dash>*,.prof>*,.need-grid>*,.wiz>*,.match>*,.ctr>*,.grid2>*,.grid3>*,.stack>*,.main{min-width:0}
+.leaflet-container,.map{max-width:100%;overflow:hidden}
+
+/* --- laptopy i małe monitory --- */
+@media (max-width:1280px){
+  .content{padding:22px 22px 36px}
+  .topbar{padding:0 22px}
+}
+
+/* --- tablety (pionowo) i małe okna: menu boczne jako wysuwany panel --- */
+@media (max-width:1024px){
+  .shell{grid-template-columns:1fr}
+  .mnav{display:grid;flex:none}
+  .side{display:flex!important;position:fixed;left:0;top:0;bottom:0;width:min(300px,86vw);z-index:1200;transform:translateX(-105%);transition:transform .25s ease;box-shadow:20px 0 60px rgba(0,0,0,.18);padding-top:max(18px,env(safe-area-inset-top));padding-bottom:max(18px,env(safe-area-inset-bottom))}
+  body.navopen .side{transform:none}
+  .navShade{display:block;position:fixed;inset:0;background:rgba(15,23,19,.38);z-index:1100;opacity:0;pointer-events:none;transition:opacity .25s}
+  body.navopen .navShade{opacity:1;pointer-events:auto}
+  body.navopen{overflow:hidden}
+  .dash,.prof,.need-grid,.wiz,.match{grid-template-columns:1fr}
+}
+
+/* --- telefony --- */
+@media (max-width:760px){
+  :root{--tabh:64px}
+  .side{display:flex!important}
+  .topbar{height:60px;gap:8px;padding:0 12px;padding-top:env(safe-area-inset-top);height:calc(60px + env(safe-area-inset-top))}
+  .topbar .search{min-width:0;height:42px;padding:0 10px}
+  .topbar .search input{min-width:0;width:100%}
+  .topbar > .grow{display:none}
+  .topbar > .btn{display:none}
+  .acct{padding:0 4px;gap:0;font-size:0;height:42px}
+  .acct svg:last-child{display:none}
+  .acct .av{font-size:13px}
+  .iconbtn{width:42px;height:42px;flex:none}
+  .menu{position:fixed;left:10px;right:10px;top:calc(64px + env(safe-area-inset-top));min-width:0;max-height:70vh;overflow:auto}
+
+  .content{padding:16px 14px calc(var(--tabh) + 24px + env(safe-area-inset-bottom))}
+  h1{font-size:24px;letter-spacing:-.4px}
+  h2{font-size:18px}
+  .page-h{flex-wrap:wrap;align-items:flex-start;gap:12px;margin-bottom:16px}
+  .page-h > .grow{flex-basis:100%}
+  .page-h > .btn,.page-h > a.btn{flex:1 1 auto;justify-content:center}
+  .card{padding:16px;border-radius:14px}
+
+  .filters{gap:8px}
+  .filters .search,.filters > input,.filters > .in{flex:1 1 100%;max-width:none}
+  .seg{max-width:100%;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .seg::-webkit-scrollbar{display:none}
+  .seg button{white-space:nowrap;flex:none}
+
+  .row{flex-wrap:wrap}
+  .grid2,.grid3,.grid4,.ctr,.land{grid-template-columns:1fr!important}
+  .land-r{display:none}.land-l{padding:24px 18px}
+  .land h1{font-size:34px}
+  .land .lead{font-size:17px}
+  .wiz-foot{flex-wrap:wrap;gap:10px}
+  .wiz-foot .btn{flex:1}
+
+  table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:nowrap}
+
+  .modal{padding:0;place-items:end center;z-index:1300!important}
+  .modal > *{width:100%!important;max-width:100%!important;max-height:92vh;max-height:92dvh;overflow:auto;border-radius:20px 20px 0 0!important;padding-bottom:calc(20px + env(safe-area-inset-bottom))!important}
+
+  .nums{flex-wrap:wrap}
+  .nums div{flex:1 1 40%}
+  .mach{flex-wrap:wrap;gap:8px}
+  .mach .nm{flex-basis:100%}
+  .chainrow{flex-direction:column}
+  .chainrow .lnk{min-width:0}
+  .chainrow .arr{min-width:0;flex-direction:row;gap:6px;padding:4px 0}
+  .chainrow .arr i{transform:rotate(90deg)}
+  .kpis,.kpi-row{grid-template-columns:1fr 1fr!important}
+
+  /* dolny pasek zakładek */
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:1000;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);height:calc(var(--tabh) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom)}
+  .tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700;color:var(--mut);cursor:pointer}
+  .tabbar a.on{color:var(--green)}
+  .tabbar a.add svg{width:42px;height:42px;padding:10px;border-radius:14px;background:var(--rasp);color:#fff;margin-top:-14px;box-shadow:0 6px 16px rgba(179,38,74,.35)}
+  .tabbar a.add span{display:none}
+
+  /* asystent AI i dodatki */
+  #aiDrawer{width:100vw;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+  #aiChips{max-height:96px;overflow:auto}
+  #aiF input{font-size:16px}
+  .rz-chips button{flex:1 1 auto}
+  .gap .chainq{font-size:12px}
+  .shc .g{grid-template-columns:1fr 70px 64px}
+  .leaflet-container{min-height:260px}
+  #prezPill{bottom:calc(var(--tabh) + 14px)}
+  #toasts{left:10px;right:10px;bottom:calc(var(--tabh) + 12px + env(safe-area-inset-bottom));z-index:1250}
+  .toast{min-width:0;max-width:none}
+}
+
+/* --- bardzo wąskie telefony --- */
+@media (max-width:380px){
+  .content{padding-left:10px;padding-right:10px}
+  .topbar .search svg{display:none}
+  h1{font-size:22px}
+  .tabbar a{font-size:10px}
+}
+
+/* --- poziomo na telefonie --- */
+@media (max-height:500px) and (orientation:landscape){
+  .topbar{position:static}
+  .tabbar{height:52px}
+  .tabbar a span{display:none}
+}
+
+/* --- druk --- */
+@media print{.side,.topbar,.tabbar,.navShade,#aiDrawer,.agent{display:none!important}.shell{display:block}.content{padding:0}}
+
+/* --- formularze na jeden ekran (komputery i tablety poziomo) --- */
+@media (min-width:1025px){
+  /* prawa kolumna przy formularzu nie wydłuża strony: przewija się sama */
+  .need-grid > :not(form){align-self:stretch;height:0;min-height:100%;overflow:auto;scrollbar-width:thin}
+  .need-grid > :not(form) > *{flex:none}
+  #mCaps .chip{min-height:0;padding:4px 9px;font-size:12.5px}
+  .wiz .mach .btn,.wiz .mach button{height:34px;min-height:0;padding:0 12px}
+  .wiz > :last-child{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;scrollbar-width:thin}
+}
+@media (min-width:1025px) and (max-height:1000px){
+  .regw{padding:12px 28px 14px!important}.regw > .row:first-child{margin-bottom:12px!important}
+  .wiz .card{padding:18px 22px!important}
+  .steps{margin-bottom:12px}
+  #stepBody h1,.need-grid ~ * h1,.page-h h1{font-size:22px}
+  #stepBody > p{margin:2px 0 12px!important}
+  .wiz .in,#needF .in,.modal .in{height:40px}
+  .wiz textarea.in,#needF textarea.in,.modal textarea.in{min-height:60px}
+  .wiz .f,#needF .f,.modal .f{gap:3px}
+  .wiz-foot{margin-top:14px;padding-top:12px}
+  .wiz .mach{padding:8px 0}
+  #mCaps{gap:6px}
+  #mCaps .chip{padding:5px 10px;font-size:13px}
+  #needF{gap:9px!important;padding:16px 20px}
+  .content:has(#needF){padding-top:14px;padding-bottom:14px}
+  #needF textarea.in{min-height:52px}
+  #mCaps .chip{padding:4px 9px;font-size:12.5px}
+  .wiz .mach .btn{height:36px}
+  .wiz .f[style*="margin-top:14px"]{margin-top:8px!important}
+  .crumbs{margin-bottom:4px}
+  .page-h{margin-bottom:12px}
+  .modal .stack{gap:8px!important}
+}
+@media (min-width:1025px) and (max-height:1000px){
+  #mCaps .chip{min-height:0;padding:4px 9px;font-size:12.5px}
+  .wiz .mach .btn,.wiz .mach button{height:34px;min-height:0;padding:0 12px}
+  .wiz .mach{padding:6px 0}
+  .wiz .btn{min-height:0}
+}
+/* niskie ekrany laptopów (np. 1366×768) */
+@media (min-width:1025px) and (max-height:800px){
+  .wiz .in,#needF .in,.modal .in{height:36px}
+  .wiz .sel,#needF .sel,#needF select.in{height:36px}
+  .steps div{font-size:11.5px}
+  #stepBody h1,.page-h h1{font-size:20px}
+  #stepBody > p,.content:has(#needF) .page-h p{font-size:13.5px}
+  #needF{gap:7px!important}
+  #needF label,.wiz .f label{font-size:12px}
+  .wiz-foot .btn,#needF .btn{height:38px}
+  .wiz .mach small{display:inline;margin-left:6px}
+}
+@media (min-width:1025px) and (max-height:800px){
+  .steps{margin-bottom:8px}
+  .steps div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wiz-foot{margin-top:10px;padding-top:10px}
+  .wiz .card{padding:14px 20px!important}
+  #mCaps{gap:5px}
+  .wiz .f[style*="margin-top:10px"]{margin-top:6px!important}
+}
+@media (min-width:1025px) and (max-height:800px){
+  .regw{padding:8px 28px 8px!important}.regw > .row:first-child{margin-bottom:8px!important}
+}
+@media (min-width:1025px) and (max-height:740px){
+  #stepBody > p,.content:has(#needF) .page-h p,.content:has(#needF) .crumbs{display:none}
+  .wiz .mach{padding:4px 0}
+}
