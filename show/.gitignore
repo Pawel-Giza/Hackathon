@@ -1,0 +1,5 @@
+# vault Obsidiana zawiera dane osób (repo jest publiczne) – kopiuj go poza gitem
+vault
+data/
+.cache/
+__pycache__/
