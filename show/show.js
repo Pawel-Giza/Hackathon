@@ -18,7 +18,16 @@
     if (s === 'work') tour(B.dataset.pane); else tourStop();
     history.replaceState(null, '', '#' + s);
   }
-  const step = d => go(SCENES[Math.max(0, Math.min(SCENES.length - 1, SCENES.indexOf(scene) + d))]);
+  /* kolejka strzałek: plansza → GitHub → vault → autopilot */
+  function step(d) {
+    if (scene === 'work') {
+      if (d > 0 && B.dataset.pane === 'gh') return pane('ob');
+      if (d < 0 && B.dataset.pane === 'ob') return pane('gh');
+    }
+    if (d > 0 && scene === 'intro') B.dataset.pane = 'gh';
+    if (d < 0 && scene === 'demo') B.dataset.pane = 'ob';
+    go(SCENES[Math.max(0, Math.min(SCENES.length - 1, SCENES.indexOf(scene) + d))]);
+  }
   function pane(p) {
     p = p || (B.dataset.pane === 'gh' ? 'ob' : 'gh');
     B.dataset.pane = p;
