@@ -13,7 +13,7 @@
     if (!SCENES.includes(s) || s === scene) return;
     const from = scene; scene = s; B.dataset.scene = s;
     if (from === 'demo') autopilot(false);
-    if (s === 'demo') autopilot(true);
+    if (s === 'demo') { autopilot(true); if (typeof clockStart === 'function') clockStart(); }
     if (s === 'work' && B.dataset.pane === 'ob') graph.kick();
     if (s === 'work') tour(B.dataset.pane); else tourStop();
     history.replaceState(null, '', '#' + s);
@@ -30,7 +30,7 @@
      GitHub: 3 s na górze, potem README powoli w dół (drzewo plików i commity jadą razem z nim),
      na dole chwila przerwy i samo przechodzi do vaulta: foldery się rozwijają, lista notatek jedzie w dół.
      Klik albo kółko myszy zatrzymuje, S = pauza / wznów. */
-  const TOUR = { speed: +(new URLSearchParams(location.search).get('speed')) || 24, hold: 3000, end: 3000 };          // px na sekundę, ms na górze, ms na dole
+  const TOUR = { speed: +(new URLSearchParams(location.search).get('speed')) || 70, hold: 3000, end: 2000 };          // px na sekundę, ms na górze, ms na dole
   let tourRun = 0, tourAlive = false, tourPaused = false;
   function tourStop() { tourRun++; tourAlive = false; }
   function tour(which) {
@@ -374,6 +374,23 @@
       } else setTimeout(() => { note.hidden = true; }, 6000);
     }
   }
+
+  /* ======================================================== zegar 10 min
+     Rusza przy pierwszym klawiszu / kliknięciu operatora, odlicza do 0:00, potem liczy nadwyżkę na czerwono.
+     T = wyzeruj (ruszy znowu przy następnej akcji). */
+  const LIMIT = 10 * 60, clock = $('#clock');
+  let t0 = null;
+  const clockStart = () => { if (t0 === null) t0 = Date.now(); };
+  const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  function clockTick() {
+    const el = t0 === null ? 0 : (Date.now() - t0) / 1000, left = LIMIT - el;
+    clock.querySelector('b').textContent = left >= 0 ? mmss(Math.ceil(left)) : '+' + mmss(-left);
+    clock.className = t0 === null ? 'idle' : left < 0 ? 'over' : left <= 60 ? 'crit' : left <= 120 ? 'warn' : '';
+  }
+  setInterval(clockTick, 250); clockTick();
+  addEventListener('keydown', e => { if (e.key === 't' || e.key === 'T') { t0 = null; clockTick(); return; } clockStart(); }, true);
+  addEventListener('mousedown', clockStart, true);
+  frame.addEventListener('load', () => { try { frame.contentWindow.addEventListener('keydown', clockStart, true); frame.contentWindow.addEventListener('mousedown', clockStart, true); } catch (_) {} });
 
   /* ======================================================== start */
   if (/[?&]debug/.test(location.search)) addEventListener('error', e => {

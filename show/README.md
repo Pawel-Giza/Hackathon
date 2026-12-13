@@ -23,6 +23,7 @@ Potem **F11** (pełny ekran przeglądarki). Przy F11 klawisz Esc nie wychodzi z 
 | `←` `PgUp` | wstecz |
 | `Tab` · tylny boczny przycisk myszy | GitHub ⇄ Obsidian |
 | `G` / `O` | GitHub / otwórz prawdziwą aplikację Obsidian (vault `hackathon-krasnik`) |
+| `T` | zegar 10 min od nowa (u góry na środku; rusza przy pierwszym klawiszu, żółty od 2:00, czerwony od 1:00, po czasie miga) |
 | `S` | powolne przewijanie kodu i vaulta: pauza / wznów (klik albo kółko myszy zatrzymuje) |
 | `1` `2` `3` | plansza / kod i wiedza / autopilot |
 | `H` | ściąga na ekranie |
@@ -41,6 +42,16 @@ Gotowe adresy: `/show/#work-ob/Sprzęt i architektura demo`, `/show/#work-gh`, `
 Repo jest **publiczne**, a vault zawiera notatki o osobach (także o jury), dlatego `show/vault/` i `show/data/` są w `.gitignore`.
 Vault leży w `~/Dokumenty/Obsidian/hackathon-krasnik` (kopia folderu `hackathon-krasnik` z Dysku, bez notatek o jury), a `show/vault` to dowiązanie do niego. Ten sam vault otwiera klawisz **O** w aplikacji Obsidian.
 Na ekranie **nie pokazujemy folderu `02 Osoby`**, a numery telefonów, e-maile i hasła są zamaskowane (lista `HIDE` i `REDACT` w `build_data.py`).
+
+## Plan 10 minut
+
+| Czas | Ekran | Operator |
+|---|---|---|
+| 0:00–1:00 | plansza: problem + rozwiązanie w jednym zdaniu | pierwszy klawisz włącza zegar |
+| 1:00–2:30 | kod (GitHub) przewija się sam, potem sam przechodzi do vaulta | nic; `S` pauza, klik = przejmuję |
+| 2:30–8:30 | `→` autopilot 6:00 na żywej stronie | `P` pauza na pytanie, `N` dalej |
+| 8:30–9:30 | wdrożenie, koszty, wpływ (ekran Zakupy stoi) | nic |
+| 9:30–10:00 | `→` kod QR, dziękujemy | |
 
 ## Przed wejściem
 
