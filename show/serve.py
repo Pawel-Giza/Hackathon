@@ -66,11 +66,14 @@ def fetch_site(path):
 
 
 def patch_index(html):
-    tag = '<script src="autoplay.js?v=show"></script>'
-    if "autoplay.js" in html:
-        return html
-    new, n = re.subn(r'(<script src="prezentacja\.js[^"]*"></script>)', r"\1" + tag, html, count=1)
-    return new if n else html.replace("</body>", tag + "</body>")
+    """Dokłada autopilota (po prezentacja.js) i panel dostępności (po mobile.js), jeśli strona ich nie ma."""
+    for script, after in (("autoplay.js", "prezentacja"), ("dostepnosc.js", "mobile")):
+        if script in html:
+            continue
+        tag = f'<script src="{script}?v=show"></script>'
+        new, n = re.subn(r'(<script src="' + after + r'\.js[^"]*"></script>)', lambda m: m.group(1) + tag, html, count=1)
+        html = new if n else html.replace("</body>", tag + "</body>")
+    return html
 
 
 def patch_config(js):
@@ -123,8 +126,8 @@ class Handler(BaseHTTPRequestHandler):
         if path.startswith("/site/") or path == "/site":
             rest = path[len("/site"):] or "/"
             p = urlsplit(rest).path
-            if p in ("/autoplay.js",):
-                return self.static(HERE, "autoplay.js")
+            if p in ("/autoplay.js", "/dostepnosc.js"):
+                return self.static(HERE, p.lstrip("/"))
             status, ctype, data = fetch_site(rest)
             if status == 200 and p in ("/", "/index.html"):
                 data = patch_index(data.decode("utf-8")).encode("utf-8")

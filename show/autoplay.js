@@ -89,7 +89,7 @@
   const REG_HINTS = ['Dane z rejestru po NIP. Firma fikcyjna, konto nie trafia do żadnej bazy.', 'Realizacje: firma wrzuca plik z Excela, Agent czyta, co i dla kogo robiła.', 'Kompetencje firmy', 'Maszyny i ile mają wolnych mocy. Tej informacji dziś nie ma nigdzie.', 'Podsumowanie, zgoda i konto gotowe.'];
   const STAGES = [
     [50, 'Rejestracja w minutę', async id => {
-      caption('Kraśnik Razem', 'Firmy w minutę pokazują, co mają wolne. Agent AI składa z nich łańcuchy dostaw.'); await wait(5000);
+      caption('Kraśnik Razem', 'Firmy w minutę pokazują, co mają wolne. Agent AI składa z nich łańcuchy dostaw.' + (window.A11Y && A11Y.kontakt.tel ? ' Kto woli, dzwoni: ' + A11Y.kontakt.tel + '.' : '')); await wait(5000);
       caption('Rejestracja w minutę', 'Wpisujesz NIP, a asystent uzupełnia resztę.'); await PREZ.next(); await wait(1500);
       for (let g = 0; alive(id) && !skip && !st.me && g < 30; g++) {
         await holdWhilePaused();
@@ -102,8 +102,8 @@
       }
       caption('Konto gotowe', 'Cała rejestracja zajmuje około minuty.');
     }],
-    [40, 'Panel', async id => {
-      await go(id, '/panel'); await wait(2500); caption('Panel firmy', 'Zaraz po rejestracji: zlecenia dopasowane do maszyn, wolnych mocy i odległości.'); await wait(4000); await tour(id, 14000);
+    [32, 'Panel', async id => {
+      await go(id, '/panel'); await wait(2500); caption('Panel firmy', 'Zaraz po rejestracji: zlecenia dopasowane do maszyn, wolnych mocy i odległości.'); await wait(4000); await tour(id, 11000);
     }],
     [40, 'Giełda zleceń', async id => {
       await go(id, '/gielda'); caption('Giełda zleceń', 'Każde zlecenie ma procent dopasowania i kilometry.'); await wait(4500);
@@ -117,18 +117,18 @@
       caption('Wysyłamy', 'Zapotrzebowanie trafia do „Moich zapotrzebowań”, a Agent szuka wykonawców w powiecie.'); await press(id); await wait(4000);
       caption('Agent złożył łańcuch dostaw', 'Rolnicy i przetwórnia z powiatu, trasy po drogach i brakująca maszyna. Pieniądze zostają w powiecie.'); await wait(4000); await tour(id, 9000);
     }],
-    [20, 'Moje zapotrzebowania', async id => {
+    [15, 'Moje zapotrzebowania', async id => {
       await go(id, '/zapotrzebowania'); caption('Moje zapotrzebowania', 'Wszystkie potrzeby firmy w jednym miejscu, z wykonawcami znalezionymi przez Agenta.'); await wait(1500); await tour(id, 6000);
     }],
-    [55, 'Gotowe rozwiązania', async id => {
+    [49, 'Gotowe rozwiązania', async id => {
       await go(id, '/rozwiazania'); caption('Gotowe rozwiązania', 'Gotowe łańcuchy współpracy: od pola i lasu, przez przetwórnię, do sklepu.'); await wait(5000); await tour(id, 5000);
       caption('Owoc z powiatu w słoiku i w bułce', 'Rolnicy, przetwórnia, piekarnia. Platforma sama dobiera konkretne firmy z sieci.'); await press(id); await wait(3000);
       caption('Wartość i kilometry', 'Ok. 48 tys. zł rocznie i ok. 380 km transportu mniej miesięcznie.'); await tour(id, 8000);
       caption('Analiza AI łańcucha', 'Jednym kliknięciem propozycja trafia do wszystkich firm z łańcucha.'); await press(id); await aiWait(id); await wait(6000); closeModal();
     }],
-    [55, 'Brakujące ogniwa', async id => {
+    [49, 'Brakujące ogniwa', async id => {
       await go(id, '/rozwoj'); caption('Brakujące ogniwa', 'Łańcuch się nie domyka, bo nikt w powiecie nie wykonuje jednego kroku pośrodku.'); await wait(4000);
-      scrollEl('.rz-gap,.gap,[data-gap]'); await tour(id, 9000);
+      scrollEl('.rz-gap,.gap,[data-gap]'); await tour(id, 7000);
       caption('Przecieranie, mycie skrzynek, chłodnia, wywóz drewna', 'Gotowa lista nowych biznesów dla powiatu, policzona z danych.'); await wait(5000);
       caption('Asystent rozwoju', 'Podpowiada, czego firmie brakuje: jaka maszyna, jaki leasing, jakie uprawnienia.'); await press(id); await aiWait(id); await wait(8000); closeModal();
     }],
@@ -141,16 +141,30 @@
       await go(id, '/zakupy'); caption('Wspólne zakupy', 'Energia, palety, szkolenia BHP. Dwanaście firm kupuje prąd razem i oszczędza kilkanaście procent.'); await wait(4000);
       caption('Lista zakupów z notatki', 'Asystent dopisuje firmę do grup zakupowych albo zakłada nowe.');
       await agentPaste(id, 'group', 'palety EUR 200 szt. co miesiąc, folia stretch 40 rolek, prąd ok. 180 MWh rocznie, szkolenie BHP dla 12 osób');
+    }],
+    [25, 'Dostępność', async id => {
+      if (!window.A11Y) { caption('Wdrożenie', 'Pilotaż: 3 miesiące, 20 firm z KCPiI, dwa łańcuchy: owocowy i drzewny.'); return; }
+      const P = sel => document.querySelector('#a11yPanel ' + sel);
+      caption('Dla każdego, także dla starszych', 'Przycisk „Dostępność”: większy tekst, wysoki kontrast, czytanie na głos.');
+      A11Y.open(); await wait(2500);
+      const big = P('[data-t="2"]'); if (big && alive(id) && !skip) { big.click(); await wait(2500); }
+      const con = P('[data-k="contrast"]'); if (con && alive(id) && !skip) { caption('Wysoki kontrast', 'Dla osób słabowidzących. Ustawienia zostają zapamiętane na urządzeniu.'); con.click(); await wait(3000); }
+      const rd = P('#a11ySay'); if (rd && alive(id) && !skip) { caption('Czytanie na głos', 'Strona sama przeczyta zlecenie albo formularz.'); rd.click(); await wait(5000); const sp = $('#a11yStop'); if (sp) sp.click(); await wait(500); }
+      if (A11Y.kontakt.tel && alive(id) && !skip) {
+        A11Y.open(); await wait(600); const tc = P('.telCard'); if (tc) tc.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        caption('Wolisz zadzwonić? ' + A11Y.kontakt.tel, 'Kto nie chce klikać, dzwoni. Konsultant założy konto i doda zapotrzebowanie za niego.'); await wait(5000);
+      }
+      const rs = P('#a11yReset') || (A11Y.open(), P('#a11yReset')); if (rs) { rs.click(); await wait(800); } A11Y.close();
       caption('Wdrożenie', 'Pilotaż: 3 miesiące, 20 firm z KCPiI, dwa łańcuchy: owocowy i drzewny.');
     }]
   ];
-  const FEATURES = ['Rejestracja w minutę', 'Giełda zleceń', 'Analiza AI', 'Zapotrzebowania z AI', 'Gotowe łańcuchy', 'Brakujące ogniwa', 'Baza kompetencji', 'Wspólne zakupy'];
+  const FEATURES = ['Rejestracja w minutę', 'Giełda zleceń', 'Analiza AI', 'Zapotrzebowania z AI', 'Gotowe łańcuchy', 'Brakujące ogniwa', 'Baza kompetencji', 'Wspólne zakupy', 'Dostępność i pomoc telefoniczna'];
 
   async function start(mode = 'pokaz') {
     const id = ++run; running = true; paused = false; pausedTotal = 0; skip = false;
     const quick = mode === 'szybko', total = STAGES.reduce((a, s) => a + s[0], 0);
     PREZ.on(true); closeModal(); closeDrawer(); const qr = $('#prezQR'); if (qr) qr.classList.remove('on');
-    const t = st.ntfy; st = fresh(); st.ntfy = t; save(); reg = null;
+    const t = st.ntfy; st = fresh(); st.ntfy = t; save(); reg = null; try { localStorage.removeItem('kr-dostepnosc'); window.A11Y && (A11Y.close(), ['text','contrast','space','font','links','focus','motion','clickread','slow'].forEach(k => A11Y.set(k, k === 'text' ? 0 : false))); } catch (e) {}
     location.hash = '/'; await wait(400);
     if (mode !== 'pokaz') {                                    // plansza tytułowa tylko w pętli / skrócie
       intro.innerHTML = `<h1>Kraśnik Razem</h1><p>Sieć współpracy firm z powiatu kraśnickiego. Agent AI składa z lokalnych firm łańcuchy dostaw.</p>
@@ -174,7 +188,7 @@
       if (skip) { skip = false; cum = Math.max(cum, elapsed()); }
     }
     if (!alive(id)) return;
-    running = false; hud.dataset.stage = 'koniec · strzałka w prawo = kod QR';
+    running = false; clearInterval(tick); bar.style.width = '100%'; hud.classList.remove('p'); hud.textContent = (quick ? '' : mmss(total) + ' / ' + mmss(total) + ' · ') + 'koniec · strzałka w prawo = kod QR';
     if (mode === 'pokaz') { await new Promise(r => setTimeout(r, 20000)); if (alive(id)) { hideCap(); hud.classList.remove('on'); clearInterval(tick); } return; }
     hideCap(); closeModal(); closeDrawer(); PREZ.qr(); await wait(10000); hud.classList.remove('on'); clearInterval(tick);
     if (mode === 'petla' && alive(id)) { $('#prezQR').classList.remove('on'); return start('petla'); }

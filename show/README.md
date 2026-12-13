@@ -33,12 +33,12 @@ Gotowe adresy: `/show/#work-ob/Sprzęt i architektura demo`, `/show/#work-gh`, `
 
 ## Jak to działa
 
-`serve.py` to proxy: strona idzie z krasnikrazem.colosorge.com, a serwer dokłada do niej `autoplay.js` i przekierowuje `/api` do serwera AI (adres tunelu bierze z `config.js` strony). Dzięki temu autopilota nie trzeba wgrywać na serwer strony, a slajdy i strona są w tym samym oknie. Każdy pobrany plik ląduje w `show/.cache`, więc po jednym przebiegu pokaz działa też bez internetu (asystent AI odpowiada wtedy regułami).
+`serve.py` to proxy: strona idzie z krasnikrazem.colosorge.com, a serwer dokłada do niej `autoplay.js` i `dostepnosc.js` (najnowsze wersje z folderu „platforma” na Dysku) i przekierowuje `/api` do serwera AI (adres tunelu bierze z `config.js` strony). Dzięki temu autopilota nie trzeba wgrywać na serwer strony, a slajdy i strona są w tym samym oknie. Każdy pobrany plik ląduje w `show/.cache`, więc po jednym przebiegu pokaz działa też bez internetu (asystent AI odpowiada wtedy regułami).
 
 ## Vault Obsidiana (poza gitem)
 
 Repo jest **publiczne**, a vault zawiera notatki o osobach (także o jury), dlatego `show/vault/` i `show/data/` są w `.gitignore`.
-Vault to kopia folderu `hackathon-krasnik` z Dysku Google. Wgraj go do `show/vault/` i uruchom `python3 show/build_data.py`.
+Vault leży w `~/Dokumenty/Obsidian/hackathon-krasnik` (kopia folderu `hackathon-krasnik` z Dysku, bez notatek o jury), a `show/vault` to dowiązanie do niego. Ten sam vault otwiera klawisz **O** w aplikacji Obsidian.
 Na ekranie **nie pokazujemy folderu `02 Osoby`**, a numery telefonów, e-maile i hasła są zamaskowane (lista `HIDE` i `REDACT` w `build_data.py`).
 
 ## Przed wejściem
