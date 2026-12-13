@@ -4,7 +4,7 @@ Start: `python3 show/serve.py` (albo „Kraśnik Razem – pokaz” w menu), pot
 
 ## Kolejność
 
-**F11** → dowolny klawisz (rusza zegar) → **→** GitHub (przewija się sam) → **→** vault → **→** autopilot → na koniec **Backspace** zatrzymuje.
+**F11** → dowolny klawisz (rusza zegar) → **→** GitHub (przewija się sam) → **→** vault → **→** autopilot → sam pokazuje kod QR strony.
 
 ## Przechodzenie po pokazie
 
@@ -42,6 +42,8 @@ GitHub stoi 3 s na górze, przewija się w dół i sam przechodzi do vaulta. Szy
 | **N** | Następny etap |
 | **Backspace** lub PgUp | Zatrzymaj autopilota i wróć do vaulta |
 | Esc | Zatrzymaj autopilota, zostań na stronie |
+
+Po końcu przejścia (6:00) po 4 s sam pokazuje się końcowy kod QR strony (krasnikrazem.colosorge.com) z „Dziękujemy!”.
 
 ## Zegar 10 min
 

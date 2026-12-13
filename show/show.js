@@ -362,14 +362,32 @@
       }, true);
     } catch (_) { /* inna domena (otwarte z pliku): brak skrótu powrotu */ }
   });
+  /* koniec przejścia → po 4 s sam pokazuje końcowy kod QR strony (PREZ.qr z prezentacja.js) */
+  const QR_AFTER = 4000, AP_MODE = new URLSearchParams(location.search).get('apmode') || 'pokaz';
+  let qrWatch = null;
+  function watchEnd() {
+    clearInterval(qrWatch);
+    let endAt = 0;
+    qrWatch = setInterval(() => {
+      if (scene !== 'demo') return clearInterval(qrWatch);
+      let w = null; try { w = frame.contentWindow; } catch (_) { return; }
+      const hud = w && w.document.getElementById('apHud');
+      if (!endAt && hud && /koniec/.test(hud.textContent)) endAt = Date.now();
+      if (endAt && Date.now() - endAt >= QR_AFTER) {
+        clearInterval(qrWatch);
+        try { w.PREZ && w.PREZ.qr(); hud.classList.remove('on'); } catch (_) {}
+      }
+    }, 300);
+  }
   function autopilot(on) {
+    if (on) watchEnd(); else clearInterval(qrWatch);
     let ap = null;
     try { ap = frame.contentWindow.AUTOPLAY; } catch (_) {}
     if (!on) { if (ap) ap.stop(); window.focus(); return; }
     frame.focus();
     try { frame.contentWindow.focus(); } catch (_) {}
     const note = $('#demoNote');
-    if (ap) { note.hidden = true; ap.start('pokaz'); }
+    if (ap) { note.hidden = true; ap.start(AP_MODE); }
     else {
       note.hidden = false;
       note.textContent = viaServer ? 'Strona jeszcze się ładuje… autopilot: Caps Lock + A'
@@ -377,7 +395,7 @@
       if (viaServer) {
         const t0 = Date.now(), iv = setInterval(() => {
           let a = null; try { a = frame.contentWindow.AUTOPLAY; } catch (_) {}
-          if (a && scene === 'demo') { clearInterval(iv); note.hidden = true; a.start('pokaz'); }
+          if (a && scene === 'demo') { clearInterval(iv); note.hidden = true; a.start(AP_MODE); }
           if (Date.now() - t0 > 15000 || scene !== 'demo') clearInterval(iv);
         }, 300);
       } else setTimeout(() => { note.hidden = true; }, 6000);
