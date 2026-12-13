@@ -301,7 +301,7 @@
     if (scene !== 'demo') { frame.blur(); window.focus(); }   // strona w tle nie zabiera klawiatury planszy
     try {
       frame.contentWindow.addEventListener('keydown', e => {
-        if (e.ctrlKey && e.key === 'Home') { e.preventDefault(); go('work'); window.focus(); }
+        if (e.key === 'ArrowLeft' || e.key === 'PageUp' || (e.ctrlKey && e.key === 'Home')) { e.preventDefault(); e.stopPropagation(); go('work'); window.focus(); }
       }, true);
     } catch (_) { /* inna domena (otwarte z pliku): brak skrótu powrotu */ }
   });

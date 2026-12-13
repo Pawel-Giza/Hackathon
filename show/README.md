@@ -26,7 +26,7 @@ Potem **F11** (pełny ekran przeglądarki). Przy F11 klawisz Esc nie wychodzi z 
 | `1` `2` `3` | plansza / kod i wiedza / autopilot |
 | `H` | ściąga na ekranie |
 | w autopilocie: `P` `N` `Esc` | pauza / następny etap / stop |
-| w autopilocie: `Ctrl`+`Home` | powrót do kodu i wiedzy |
+| w autopilocie: `←` `PgUp` | powrót do kodu i wiedzy |
 
 W Obsidianie: klik w kropkę na grafie otwiera notatkę, kółko myszy przybliża, przeciąganie przesuwa, dwuklik dopasowuje kadr. `Esc` wraca z notatki do grafu.
 Gotowe adresy: `/show/#work-ob/Sprzęt i architektura demo`, `/show/#work-gh`, `/show/#demo`.
