@@ -15,6 +15,7 @@
     if (from === 'demo') autopilot(false);
     if (s === 'demo') autopilot(true);
     if (s === 'work' && B.dataset.pane === 'ob') graph.kick();
+    if (s === 'work') tour(B.dataset.pane); else tourStop();
     history.replaceState(null, '', '#' + s);
   }
   const step = d => go(SCENES[Math.max(0, Math.min(SCENES.length - 1, SCENES.indexOf(scene) + d))]);
@@ -22,7 +23,47 @@
     p = p || (B.dataset.pane === 'gh' ? 'ob' : 'gh');
     B.dataset.pane = p;
     if (p === 'ob') graph.kick();
+    if (scene === 'work') tour(p);
   }
+
+  /* ======================================================== powolne przewijanie
+     GitHub: 3 s na górze, potem README powoli w dół (drzewo plików i commity jadą razem z nim),
+     na dole chwila przerwy i samo przechodzi do vaulta: foldery się rozwijają, lista notatek jedzie w dół.
+     Klik albo kółko myszy zatrzymuje, S = pauza / wznów. */
+  const TOUR = { speed: +(new URLSearchParams(location.search).get('speed')) || 24, hold: 3000, end: 3000 };          // px na sekundę, ms na górze, ms na dole
+  let tourRun = 0, tourAlive = false, tourPaused = false;
+  function tourStop() { tourRun++; tourAlive = false; }
+  function tour(which) {
+    const id = ++tourRun; tourAlive = false; tourPaused = false;
+    let main, extras = [], next = null;
+    if (which === 'gh') { main = $('#gh .gh-view'); extras = [$('#gh .gh-tree'), $('#gh .gh-log')]; next = () => pane('ob'); }
+    else { if (!$('#ob .ob-tree')) return; obGraph(); $$('#ob .ob-tree .d').forEach(d => d.classList.add('open')); main = $('#ob .ob-tree'); }
+    if (!main) return;
+    const max = el => el ? el.scrollHeight - el.clientHeight : 0;
+    [main, ...extras].forEach(e => e && (e.scrollTop = 0));
+    if (max(main) <= 0) { const alt = extras.find(e => max(e) > 0); if (alt) { extras = extras.filter(e => e !== alt).concat(main); main = alt; } }
+    tourAlive = true;
+    let pos = 0, last = 0, endAt = 0;
+    const start = performance.now() + TOUR.hold;
+    const frame = now => {
+      if (id !== tourRun) return;
+      if (tourPaused || now < start) { last = now; return requestAnimationFrame(frame); }
+      const dt = Math.min(100, now - (last || now)) / 1000; last = now;
+      const m = max(main);
+      if (pos < m) {
+        pos = Math.min(m, pos + TOUR.speed * dt); main.scrollTop = pos;
+        const p = m ? pos / m : 1; extras.forEach(e => e && (e.scrollTop = p * max(e)));
+      } else {
+        endAt = endAt || now;
+        if (!next) { tourAlive = false; return; }
+        if (now - endAt > TOUR.end) { tourAlive = false; next(); return; }
+      }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+  /* ręczne przewinięcie albo klik = koniec automatu (operator przejmuje) */
+  ['wheel', 'mousedown', 'touchstart'].forEach(ev => $('#work .panes').addEventListener(ev, e => { if (!e.button || ev !== 'mousedown') tourStop(); }, { passive: true }));
   $$('.switch [data-pane]').forEach(b => b.addEventListener('click', () => pane(b.dataset.pane)));
 
   function fullscreen() {
@@ -47,6 +88,8 @@
       f: fullscreen, F: fullscreen,
       g: () => { go('work'); pane('gh'); }, G: () => { go('work'); pane('gh'); },
       o: openObsidian, O: openObsidian,
+      s: () => { if (scene !== 'work') return; if (tourAlive) tourPaused = !tourPaused; else tour(B.dataset.pane); },
+      S: () => { if (scene !== 'work') return; if (tourAlive) tourPaused = !tourPaused; else tour(B.dataset.pane); },
       h: () => { $('#help').hidden = !$('#help').hidden; }, '?': () => { $('#help').hidden = !$('#help').hidden; },
       Escape: () => { $('#help').hidden = true; if (scene === 'work' && B.dataset.pane === 'ob' && B.dataset.ob === 'note') obGraph(); },
     };

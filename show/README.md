@@ -23,6 +23,7 @@ Potem **F11** (pełny ekran przeglądarki). Przy F11 klawisz Esc nie wychodzi z 
 | `←` `PgUp` | wstecz |
 | `Tab` · tylny boczny przycisk myszy | GitHub ⇄ Obsidian |
 | `G` / `O` | GitHub / otwórz prawdziwą aplikację Obsidian (vault `hackathon-krasnik`) |
+| `S` | powolne przewijanie kodu i vaulta: pauza / wznów (klik albo kółko myszy zatrzymuje) |
 | `1` `2` `3` | plansza / kod i wiedza / autopilot |
 | `H` | ściąga na ekranie |
 | w autopilocie: `P` `N` `Esc` | pauza / następny etap / stop |
